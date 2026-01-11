@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { RitualDayCard, CountdownTimer } from '@/components/ritual';
+import { DoorCloseAnimation } from '@/components/animations';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { Button } from '@/components/ui/button';
@@ -9,23 +11,41 @@ import { Link } from 'react-router-dom';
 export default function Ritual() {
   const { isConnected, address, signMessage } = useWallet();
   const { profile, timeRemaining, startRitual, signRitualDay, canMint } = useRitual(address);
+  const [showDoorClose, setShowDoorClose] = useState(false);
+  const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
 
   const handleSign = async () => {
     const result = await signRitualDay(signMessage);
     if (result.success) {
-      console.log('Day signed:', result.day);
+      setLastSignedDay(result.day || null);
+      setShowDoorClose(true);
     }
+  };
+
+  const handleDoorCloseComplete = () => {
+    setShowDoorClose(false);
+    setLastSignedDay(null);
   };
 
   if (!isConnected) {
     return (
       <Layout>
         <div className="min-h-[80vh] flex items-center justify-center">
-          <div className="text-center">
-            <span className="text-6xl mb-6 block">🔒</span>
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center scroll-card p-12"
+          >
+            <motion.span 
+              className="text-6xl mb-6 block"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              🔒
+            </motion.span>
             <h1 className="font-display text-3xl tracking-wider mb-4">Connect Your Wallet</h1>
             <p className="text-muted-foreground mb-6">You must connect a wallet to enter The Chamber</p>
-          </div>
+          </motion.div>
         </div>
       </Layout>
     );
@@ -35,36 +55,93 @@ export default function Ritual() {
 
   return (
     <Layout>
+      {/* Door Close Animation */}
+      <DoorCloseAnimation 
+        trigger={showDoorClose} 
+        onComplete={handleDoorCloseComplete} 
+      />
+
       <div className="container mx-auto px-4 py-16">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-12">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', delay: 0.2 }}
+            className="inline-block mb-4"
+          >
+            <span className="text-5xl">🚪</span>
+          </motion.div>
           <h1 className="font-display text-4xl tracking-wider text-primary mb-4">THE CHAMBER</h1>
           <p className="font-body text-muted-foreground">Your ritual progress awaits</p>
         </motion.div>
 
         {!attempt ? (
-          <div className="max-w-md mx-auto text-center scroll-card p-12">
-            <span className="text-5xl mb-6 block">🕯️</span>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-md mx-auto text-center scroll-card p-12"
+          >
+            <motion.span 
+              className="text-5xl mb-6 block"
+              animate={{ 
+                filter: ['drop-shadow(0 0 10px hsl(var(--primary) / 0.3))', 'drop-shadow(0 0 20px hsl(var(--primary) / 0.5))', 'drop-shadow(0 0 10px hsl(var(--primary) / 0.3))']
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              🕯️
+            </motion.span>
             <h2 className="font-display text-2xl tracking-wider mb-4">Begin Your Ritual</h2>
             <p className="text-muted-foreground mb-8">
-              The three-day journey begins with a single commitment. Are you ready?
+              The three-day journey begins with a single commitment. Are you ready to close the door?
             </p>
-            <Button onClick={startRitual} size="lg" className="font-display tracking-wider">
+            <Button onClick={startRitual} size="lg" className="font-display tracking-wider animate-glow-pulse">
               Start Ritual
             </Button>
-          </div>
+            
+            <div className="mt-8 pt-6 border-t border-border/30">
+              <p className="font-script text-sm italic text-muted-foreground">
+                "Once begun, the door must close within three days..."
+              </p>
+            </div>
+          </motion.div>
         ) : (
           <>
-            {attempt.status === 'in_progress' && attempt.currentDay > 1 && (
-              <div className="flex justify-center mb-12">
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-3 font-display tracking-wider">
-                    TIME REMAINING FOR DAY {attempt.currentDay}
-                  </p>
-                  <CountdownTimer {...timeRemaining} />
+            {/* Current Day Indicator */}
+            {attempt.status === 'in_progress' && (
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center mb-8"
+              >
+                <div className="inline-flex items-center gap-3 bg-primary/10 border border-primary/30 px-6 py-3">
+                  <span className="text-2xl">📅</span>
+                  <div className="text-left">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Current Day</p>
+                    <p className="font-display text-lg text-primary">Day {attempt.currentDay} of 3</p>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
             )}
 
+            {attempt.status === 'in_progress' && attempt.currentDay > 1 && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex justify-center mb-12"
+              >
+                <div className="text-center scroll-card p-6">
+                  <p className="text-sm text-muted-foreground mb-3 font-display tracking-wider">
+                    ⏳ TIME REMAINING TO CLOSE THE DOOR
+                  </p>
+                  <CountdownTimer {...timeRemaining} />
+                  <p className="text-xs text-muted-foreground mt-3 font-script italic">
+                    Miss this window and the door remains open...
+                  </p>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Ritual Progress */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-12">
               {attempt.days.map((day) => (
                 <RitualDayCard
@@ -79,14 +156,86 @@ export default function Ritual() {
               ))}
             </div>
 
+            {/* Connection line between days */}
+            <div className="hidden md:flex justify-center items-center gap-4 -mt-8 mb-8">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex items-center">
+                  <div className={`w-24 h-0.5 ${
+                    attempt.days[i - 1]?.status === 'complete' 
+                      ? 'bg-ritual-complete' 
+                      : 'bg-border/30'
+                  }`} />
+                </div>
+              ))}
+            </div>
+
+            {/* Ritual Complete */}
             {canMint && (
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
-                <div className="scroll-card p-8 max-w-md mx-auto animate-glow-pulse">
-                  <span className="text-4xl mb-4 block">🎉</span>
-                  <h3 className="font-display text-xl tracking-wider mb-2">Ritual Complete!</h3>
-                  <p className="text-muted-foreground mb-6">You are now eligible to mint your Ritual NFT</p>
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }} 
+                animate={{ opacity: 1, scale: 1 }} 
+                className="text-center"
+              >
+                <div className="scroll-card p-8 max-w-md mx-auto animate-glow-pulse relative overflow-hidden">
+                  {/* Celebration particles */}
+                  {[...Array(10)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute text-xl"
+                      initial={{ opacity: 0 }}
+                      animate={{ 
+                        opacity: [0, 1, 0],
+                        y: [0, -50],
+                        x: [(Math.random() - 0.5) * 100, (Math.random() - 0.5) * 150]
+                      }}
+                      transition={{ 
+                        duration: 2, 
+                        repeat: Infinity, 
+                        delay: i * 0.3 
+                      }}
+                      style={{ left: `${20 + i * 8}%`, bottom: '20%' }}
+                    >
+                      {['✨', '🔒', '⭐'][i % 3]}
+                    </motion.div>
+                  ))}
+                  
+                  <motion.span 
+                    className="text-5xl mb-4 block"
+                    animate={{ rotate: [0, 10, -10, 0] }}
+                    transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
+                  >
+                    🎉
+                  </motion.span>
+                  <h3 className="font-display text-xl tracking-wider mb-2 text-gradient-gold">
+                    The Door Is Closed!
+                  </h3>
+                  <p className="text-muted-foreground mb-6">
+                    You have completed the three-day ritual. Your commitment is sealed.
+                  </p>
                   <Button asChild size="lg" className="font-display tracking-wider">
-                    <Link to="/mint">Proceed to The Seal</Link>
+                    <Link to="/mint">Claim Your Seal</Link>
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Failed State */}
+            {attempt.status === 'failed' && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center"
+              >
+                <div className="scroll-card p-8 max-w-md mx-auto border-destructive/30">
+                  <span className="text-5xl mb-4 block opacity-50">🚪</span>
+                  <h3 className="font-display text-xl tracking-wider mb-2 text-destructive">
+                    The Door Remained Open
+                  </h3>
+                  <p className="text-muted-foreground mb-6">
+                    You missed the ritual window. The journey must begin anew.
+                  </p>
+                  <Button onClick={startRitual} className="font-display tracking-wider">
+                    Start New Ritual
                   </Button>
                 </div>
               </motion.div>

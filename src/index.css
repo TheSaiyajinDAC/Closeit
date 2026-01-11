@@ -2,95 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Primum Tempus — Ancient Manuscript Design System */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&display=swap');
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Ancient Manuscript Color Palette */
+    --background: 35 25% 8%;
+    --foreground: 38 35% 85%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 35 20% 12%;
+    --card-foreground: 38 35% 85%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 35 20% 10%;
+    --popover-foreground: 38 35% 85%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Weathered Gold */
+    --primary: 43 65% 55%;
+    --primary-foreground: 35 25% 8%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Aged Parchment */
+    --secondary: 35 30% 18%;
+    --secondary-foreground: 38 35% 85%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Deep Brown Ink */
+    --muted: 30 20% 15%;
+    --muted-foreground: 35 25% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Burnt Sienna Accent */
+    --accent: 18 60% 35%;
+    --accent-foreground: 38 35% 90%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Blood Red for Destructive */
+    --destructive: 0 55% 35%;
+    --destructive-foreground: 38 35% 90%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Subtle Borders */
+    --border: 35 20% 20%;
+    --input: 35 20% 18%;
+    --ring: 43 65% 55%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Ceremonial Colors */
+    --ritual-gold: 43 65% 55%;
+    --ritual-bronze: 30 45% 35%;
+    --ritual-ink: 35 25% 12%;
+    --ritual-parchment: 38 35% 85%;
+    --ritual-blood: 0 55% 35%;
+    --ritual-sage: 90 20% 35%;
+    --ritual-complete: 120 35% 35%;
+    --ritual-pending: 43 65% 55%;
+    --ritual-failed: 0 55% 35%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Texture Overlay */
+    --texture-opacity: 0.03;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark mode is the default for this ceremonial theme */
+    --background: 35 25% 8%;
+    --foreground: 38 35% 85%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 35 20% 12%;
+    --card-foreground: 38 35% 85%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 35 20% 10%;
+    --popover-foreground: 38 35% 85%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 43 65% 55%;
+    --primary-foreground: 35 25% 8%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 35 30% 18%;
+    --secondary-foreground: 38 35% 85%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 30 20% 15%;
+    --muted-foreground: 35 25% 55%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 18 60% 35%;
+    --accent-foreground: 38 35% 90%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 55% 35%;
+    --destructive-foreground: 38 35% 90%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 35 20% 20%;
+    --input: 35 20% 18%;
+    --ring: 43 65% 55%;
   }
 }
 
@@ -100,6 +97,284 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Cormorant Garamond', serif;
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cinzel', serif;
+    @apply tracking-wide;
+  }
+
+  .font-display {
+    font-family: 'Cinzel', serif;
+  }
+
+  .font-body {
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .font-script {
+    font-family: 'IM Fell English', serif;
+  }
+}
+
+@layer components {
+  /* Parchment Texture Overlay */
+  .parchment-texture {
+    position: relative;
+  }
+
+  .parchment-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: var(--texture-opacity);
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  /* Ceremonial Border */
+  .ritual-border {
+    @apply border border-primary/30 relative;
+  }
+
+  .ritual-border::before,
+  .ritual-border::after {
+    content: '✦';
+    @apply absolute text-primary/50 text-xs;
+  }
+
+  .ritual-border::before {
+    @apply -top-2 left-1/2 -translate-x-1/2;
+  }
+
+  .ritual-border::after {
+    @apply -bottom-2 left-1/2 -translate-x-1/2;
+  }
+
+  /* Ancient Scroll Card */
+  .scroll-card {
+    @apply bg-card border border-border/50 relative overflow-hidden;
+    box-shadow: 
+      inset 0 1px 0 0 hsl(var(--primary) / 0.1),
+      0 4px 20px -4px hsl(var(--background) / 0.5);
+  }
+
+  .scroll-card::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary) / 0.05) 0%,
+      transparent 50%,
+      hsl(var(--ritual-bronze) / 0.05) 100%
+    );
+  }
+
+  /* Sacred Geometry Decorations */
+  .sacred-divider {
+    @apply flex items-center gap-4 my-8;
+  }
+
+  .sacred-divider::before,
+  .sacred-divider::after {
+    content: '';
+    @apply flex-1 h-px bg-gradient-to-r;
+  }
+
+  .sacred-divider::before {
+    background: linear-gradient(to right, transparent, hsl(var(--primary) / 0.5));
+  }
+
+  .sacred-divider::after {
+    background: linear-gradient(to left, transparent, hsl(var(--primary) / 0.5));
+  }
+
+  /* Ritual Day States */
+  .ritual-day-complete {
+    @apply border-2 border-ritual-complete bg-ritual-complete/10;
+  }
+
+  .ritual-day-pending {
+    @apply border-2 border-dashed border-primary/50 bg-primary/5;
+  }
+
+  .ritual-day-failed {
+    @apply border-2 border-destructive/50 bg-destructive/10;
+  }
+
+  .ritual-day-locked {
+    @apply border border-muted bg-muted/5 opacity-50;
+  }
+
+  /* Illuminated Initial Letter */
+  .drop-cap::first-letter {
+    @apply float-left text-6xl font-display text-primary mr-3 mt-1;
+    line-height: 0.8;
+  }
+
+  /* Hover Glow Effect */
+  .hover-glow {
+    @apply transition-all duration-300;
+  }
+
+  .hover-glow:hover {
+    box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.3);
+  }
+
+  /* Chain Badge */
+  .chain-badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-display uppercase tracking-wider;
+    @apply bg-secondary/50 border border-border/50 text-muted-foreground;
+    @apply transition-all duration-200;
+  }
+
+  .chain-badge:hover {
+    @apply bg-primary/10 border-primary/50 text-primary;
+  }
+
+  .chain-badge.active {
+    @apply bg-primary/20 border-primary text-primary;
+  }
+
+  /* Countdown Timer */
+  .countdown-segment {
+    @apply flex flex-col items-center justify-center p-4;
+    @apply bg-muted/30 border border-border/30;
+    min-width: 80px;
+  }
+
+  .countdown-segment .value {
+    @apply text-4xl font-display text-primary tabular-nums;
+  }
+
+  .countdown-segment .label {
+    @apply text-xs uppercase tracking-widest text-muted-foreground mt-1;
+  }
+}
+
+@layer utilities {
+  /* Text Gradient */
+  .text-gradient-gold {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--ritual-bronze)) 50%,
+      hsl(var(--primary)) 100%
+    );
+  }
+
+  /* Fade Animations */
+  .animate-fade-in {
+    animation: fade-in 0.6s ease-out forwards;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.6s ease-out forwards;
+  }
+
+  .animate-fade-in-slow {
+    animation: fade-in 1.2s ease-out forwards;
+  }
+
+  /* Glow Pulse */
+  .animate-glow-pulse {
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  /* Float Animation */
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* Reveal Animation */
+  .animate-reveal {
+    animation: reveal 1s ease-out forwards;
+  }
+
+  /* Stagger delays */
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+  .delay-500 { animation-delay: 500ms; }
+  .delay-600 { animation-delay: 600ms; }
+  .delay-700 { animation-delay: 700ms; }
+  .delay-800 { animation-delay: 800ms; }
+}
+
+/* Keyframes */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px -5px hsl(var(--primary) / 0.5);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}
+
+/* Selection */
+::selection {
+  background: hsl(var(--primary) / 0.3);
+  color: hsl(var(--foreground));
 }

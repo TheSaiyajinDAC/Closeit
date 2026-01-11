@@ -57,6 +57,8 @@ export default function Mint() {
           chainId: chainId || profile.chainId,
           mintedAt: new Date().toISOString(),
           isOG: profile.role === 'og',
+          status: 'active' as const,
+          ritualAttemptId: completedAttempt.id,
           txHash: hash,
         };
         

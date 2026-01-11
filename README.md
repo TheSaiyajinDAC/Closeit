@@ -97,10 +97,4 @@ npm run build
 
 The output will be in the `dist/` directory, ready for deployment to any static hosting service.
 
-## License
 
-Proprietary - All rights reserved
-
-## Support
-
-For technical inquiries or support, please contact the development team.

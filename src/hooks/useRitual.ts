@@ -11,6 +11,9 @@ import {
   canSignNextDay,
   generateRitualMessage,
   canMintNFT,
+  checkForMissedDay,
+  lockNFT,
+  unlockNFT,
 } from '@/lib/ritual';
 import { generateUUID } from '@/lib/utils';
 import { 
@@ -118,18 +121,16 @@ export function useRitual(walletAddress: string | null, chainId?: string) {
       setTimeUntilNextSign(untilNext);
       setCanSignToday(canSign);
 
-      // Check if window expired
-      if (remaining.hours === 0 && remaining.minutes === 0 && remaining.seconds === 0) {
-        if (hasWindowExpired(lastCompletedDay.signedAt!) && profile.currentAttempt!.currentDay < 4) {
-          const doubleWindowExpired = Date.now() - new Date(lastCompletedDay.signedAt!).getTime() >= 48 * 60 * 60 * 1000;
-          if (doubleWindowExpired) {
-            const failedAttempt = markAttemptFailed(profile.currentAttempt!);
-            updateProfile({
-              currentAttempt: undefined,
-              attempts: [...profile.attempts, failedAttempt],
-            });
-          }
-        }
+      // Check if day was missed (missed day = ritual reset)
+      if (profile.currentAttempt && checkForMissedDay(profile.currentAttempt)) {
+        const failedAttempt = markAttemptFailed(profile.currentAttempt);
+        // Unlock any locked NFTs
+        const unlockedNFTs = profile.nfts.map(nft => unlockNFT(nft));
+        updateProfile({
+          currentAttempt: undefined,
+          attempts: [...profile.attempts, failedAttempt],
+          nfts: unlockedNFTs,
+        });
       }
     }, 1000);
 
@@ -186,9 +187,18 @@ export function useRitual(walletAddress: string | null, chainId?: string) {
       }
     }
 
+    // Lock any active ritual NFTs when starting a new ritual
+    const lockedNFTs = profile.nfts.map(nft => {
+      if (nft.type === 'ritual' && nft.status === 'active' && !nft.burnedAt) {
+        return lockNFT(nft);
+      }
+      return nft;
+    });
+
     updateProfile({
       currentAttempt: attempt,
       role: profile.role === 'visitor' ? 'participant' : profile.role,
+      nfts: lockedNFTs,
     });
     
     return { success: true, ritualId, txHash };
@@ -312,6 +322,8 @@ export function useRitual(walletAddress: string | null, chainId?: string) {
       chainId: chainId || profile.chainId,
       mintedAt: new Date().toISOString(),
       isOG: profile.role === 'og',
+      status: 'active' as const,
+      ritualAttemptId: completedAttempt.id,
       txHash,
     };
 
@@ -349,8 +361,9 @@ export function useRitual(walletAddress: string | null, chainId?: string) {
     if (!profile) return { success: false, error: 'No profile' };
     
     const nft = profile.nfts.find(n => n.id === nftId);
-    if (!nft || nft.type !== 'ritual' || nft.burnedAt) {
-      return { success: false, error: 'Invalid NFT' };
+    // Only ritual NFTs can be burned, cofounder and team NFTs are non-burnable
+    if (!nft || nft.type !== 'ritual' || nft.burnedAt || nft.status === 'burned') {
+      return { success: false, error: 'Invalid NFT or not burnable' };
     }
 
     let rewardAmount = nft.isOG ? 1000 : 500;
@@ -365,6 +378,7 @@ export function useRitual(walletAddress: string | null, chainId?: string) {
     const updatedNft = {
       ...nft,
       burnedAt: new Date().toISOString(),
+      status: 'burned' as const,
       burnTxHash,
     };
 

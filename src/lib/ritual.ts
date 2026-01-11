@@ -36,6 +36,8 @@ export interface UserProfile {
   updatedAt?: string;
 }
 
+export type NFTStatus = 'eligible' | 'minted' | 'active' | 'locked' | 'burned';
+
 export interface UserNFT {
   id: string;
   type: 'ritual' | 'cofounder' | 'team';
@@ -44,6 +46,10 @@ export interface UserNFT {
   mintedAt: string;
   burnedAt?: string;
   isOG: boolean;
+  status: NFTStatus;
+  // Ritual NFT specific fields
+  ritualAttemptId?: string; // Links NFT to ritual attempt
+  lockedAt?: string; // When NFT was locked (ritual in progress)
 }
 
 // Rolling 24-hour window (in milliseconds)
@@ -175,5 +181,57 @@ export const canMintNFT = (attempt?: RitualAttempt): boolean => {
 // Check if user is eligible to burn
 export const canBurnNFT = (nft?: UserNFT): boolean => {
   if (!nft) return false;
-  return nft.type === 'ritual' && !nft.burnedAt;
+  // Only ritual NFTs can be burned, and only if not already burned
+  return nft.type === 'ritual' && !nft.burnedAt && nft.status !== 'burned';
+};
+
+// Check if NFT is burnable (ritual NFTs only, cofounder and team are non-burnable)
+export const isNFTBurnable = (nft: UserNFT): boolean => {
+  return nft.type === 'ritual';
+};
+
+// Check if a day was missed (window expired) - triggers ritual reset
+export const checkForMissedDay = (attempt: RitualAttempt): boolean => {
+  if (attempt.status !== 'in_progress') return false;
+  
+  const currentDayData = attempt.days.find(d => d.day === attempt.currentDay);
+  if (!currentDayData || currentDayData.status !== 'pending') return false;
+  
+  // Check if the window for the current day has expired
+  if (currentDayData.expiresAt) {
+    const expiresAt = new Date(currentDayData.expiresAt).getTime();
+    const now = Date.now();
+    return now >= expiresAt;
+  }
+  
+  return false;
+};
+
+// Get NFT status based on current state
+export const getNFTStatus = (nft: UserNFT, attempt?: RitualAttempt): NFTStatus => {
+  if (nft.burnedAt) return 'burned';
+  if (nft.lockedAt && attempt?.status === 'in_progress') return 'locked';
+  if (nft.mintedAt && !nft.lockedAt) return 'active';
+  if (nft.mintedAt) return 'minted';
+  return 'eligible';
+};
+
+// Lock NFT when ritual starts
+export const lockNFT = (nft: UserNFT): UserNFT => {
+  if (nft.type !== 'ritual') return nft; // Only ritual NFTs can be locked
+  return {
+    ...nft,
+    status: 'locked',
+    lockedAt: new Date().toISOString(),
+  };
+};
+
+// Unlock NFT when ritual completes or fails
+export const unlockNFT = (nft: UserNFT): UserNFT => {
+  if (nft.type !== 'ritual' || !nft.lockedAt) return nft;
+  return {
+    ...nft,
+    status: 'active',
+    lockedAt: undefined,
+  };
 };

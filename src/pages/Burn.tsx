@@ -33,7 +33,7 @@ export default function Burn() {
   // Enable achievement notifications
   useAchievements({ profile, referralCount, enabled: isConnected });
 
-  const burnableNFTs = profile?.nfts.filter(n => n.type === 'ritual' && !n.burnedAt) || [];
+  const burnableNFTs = profile?.nfts.filter(n => n.type === 'ritual' && !n.burnedAt && n.status !== 'burned') || [];
   const selectedNFTData = burnableNFTs.find(n => n.id === selectedNFT);
   const expectedReward = selectedNFTData?.isOG ? 1000 : 500;
 

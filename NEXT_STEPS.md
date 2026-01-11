@@ -1,6 +1,27 @@
 # Next Steps to Complete
 
-## Smart Contracts
+## NFT System Implementation
+- Implement Ritual NFT lifecycle: Eligible → Mint → Active → Locked → Burn
+- Ensure Ritual NFTs are burnable (releases rewards)
+- Ensure Co-Founder NFTs are non-burnable
+- Ensure Team NFTs are non-burnable
+- Implement "missed day = ritual reset" logic
+- Add NFT locked state when ritual is in progress
+- Add NFT active state after minting
+- Implement burn → reward release flow
+
+## User Roles System
+- Visitor: View-only access, no wallet interaction
+- Participant: Wallet connected, can enter ritual, submits daily proofs
+- OG Member: Completed rituals early, higher rewards, special badge
+- Co-Founder: Purchased co-founder NFT, governance + treasury influence
+- Team: Access to internal community tools
+- Implement role-based access control
+- Update role when user completes first ritual
+- Update role when user becomes OG
+- Update role when user purchases co-founder NFT
+
+## Supabase Integration
 - Deploy Ritual Registry contract to all testnets
 - Deploy Ritual NFT contract to all testnets
 - Deploy Co-Founder NFT contract to all testnets
@@ -9,15 +30,21 @@
 - Generate and update contract ABIs in `src/lib/blockchain.ts`
 - Test all contract functions on testnet
 
-## Backend API
-- Set up backend server/database
-- Implement user profile endpoints
-- Implement ritual attempt endpoints
-- Implement NFT tracking endpoints
-- Implement referral system endpoints
-- Implement leaderboard data endpoint
-- Set `VITE_API_BASE_URL` environment variable
-- Enable API by setting `VITE_USE_API=true`
+## Supabase Integration
+- Install Supabase client library
+- Set up Supabase project and database
+- Create database schema:
+  - users table (wallet_address, chain_id, role, total_rewards_claimed, total_check_ins, created_at, updated_at)
+  - ritual_attempts table (id, user_wallet, ritual_id, started_at, status, current_day, completed_at, nft_minted, nft_burned, rewards_claimed, tx_hash)
+  - ritual_days table (id, attempt_id, day, status, signature, signed_at, expires_at, tx_hash)
+  - nfts table (id, user_wallet, type, token_id, chain_id, minted_at, burned_at, is_og, tx_hash)
+  - referrals table (id, referrer_wallet, referred_wallet, created_at)
+  - leaderboard view (aggregated stats)
+- Set up Row Level Security (RLS) policies
+- Create Supabase service functions
+- Replace API calls with Supabase client calls
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables
+- Enable Supabase by setting `VITE_USE_SUPABASE=true`
 
 ## Blockchain Integration
 - Integrate `useStartRitual` hook in Ritual page component

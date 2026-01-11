@@ -84,6 +84,7 @@ export default function CoFounder() {
           chainId,
           mintedAt: new Date().toISOString(),
           isOG: true,
+          status: 'active' as const,
           txHash: hash || undefined,
         };
         updateProfile({

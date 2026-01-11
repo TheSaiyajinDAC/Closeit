@@ -3,18 +3,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
+import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Flame, Loader2 } from 'lucide-react';
+import { AlertTriangle, Flame, Loader2, Star } from 'lucide-react';
+import { Confetti } from '@/components/animations';
+import { RoleBadge } from '@/components/ritual';
 
 export default function Burn() {
   const { isConnected, address, chain } = useWallet();
   const { profile, burnNFTAndClaim } = useRitual(address);
+  const { t } = useI18n();
   const [selectedNFT, setSelectedNFT] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState('');
   const [step, setStep] = useState<'select' | 'confirm' | 'burning' | 'success'>('select');
   const [rewardAmount, setRewardAmount] = useState(0);
+  const [upgradedToOG, setUpgradedToOG] = useState(false);
 
   const burnableNFTs = profile?.nfts.filter(n => n.type === 'ritual' && !n.burnedAt) || [];
   const selectedNFTData = burnableNFTs.find(n => n.id === selectedNFT);
@@ -27,6 +32,7 @@ export default function Burn() {
     const result = await burnNFTAndClaim(selectedNFT);
     if (result.success) {
       setRewardAmount(result.rewardAmount || 0);
+      setUpgradedToOG(result.upgradedToOG || false);
       setStep('success');
     }
   };
@@ -37,7 +43,7 @@ export default function Burn() {
         <div className="min-h-[80vh] flex items-center justify-center px-4">
           <div className="text-center scroll-card p-6 sm:p-8 md:p-12 max-w-md w-full">
             <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block">🔒</span>
-            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">Connect Your Wallet</h1>
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">{t('common.connect_wallet')}</h1>
             <p className="text-muted-foreground text-sm sm:text-base">You must connect a wallet to access The Release</p>
           </div>
         </div>
@@ -49,8 +55,8 @@ export default function Burn() {
     <Layout>
       <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-8 sm:mb-12">
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE RELEASE</h1>
-          <p className="font-body text-sm sm:text-base text-muted-foreground">Burn your NFT to claim $RITUAL rewards</p>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">{t('burn.title')}</h1>
+          <p className="font-body text-sm sm:text-base text-muted-foreground">{t('burn.description')}</p>
         </motion.div>
 
         <AnimatePresence mode="wait">
@@ -61,6 +67,7 @@ export default function Burn() {
               animate={{ opacity: 1, scale: 1 }}
               className="max-w-lg mx-auto text-center"
             >
+              <Confetti isActive={true} />
               <div className="scroll-card p-6 sm:p-8 md:p-12 relative overflow-hidden">
                 {/* Celebration particles */}
                 {[...Array(20)].map((_, i) => (
@@ -93,17 +100,35 @@ export default function Burn() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
                 >
-                  <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-2 text-primary">NFT Released!</h2>
+                  <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-2 text-primary">{t('burn.success')}</h2>
                   <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">The ritual is complete. Your rewards await.</p>
                   
+                  {/* OG Status Upgrade Notice */}
+                  {upgradedToOG && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.7 }}
+                      className="bg-primary/20 border border-primary/50 p-4 mb-4 sm:mb-6"
+                    >
+                      <div className="flex items-center justify-center gap-2 mb-2">
+                        <Star className="w-5 h-5 text-primary" />
+                        <span className="font-display text-lg text-primary">{t('burn.og_unlocked')}</span>
+                        <Star className="w-5 h-5 text-primary" />
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-3">You are now an Original Guardian</p>
+                      <RoleBadge role="og" size="lg" />
+                    </motion.div>
+                  )}
+                  
                   <div className="bg-primary/10 border border-primary/30 p-4 sm:p-6 mb-4 sm:mb-6">
-                    <p className="text-xs sm:text-sm text-muted-foreground mb-2">Rewards Claimed</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-2">{t('burn.rewards_claimed')}</p>
                     <p className="text-3xl sm:text-4xl font-display text-primary">{rewardAmount.toLocaleString()}</p>
                     <p className="text-xs sm:text-sm text-primary">$RITUAL</p>
                   </div>
 
                   <Button asChild className="font-display tracking-wider w-full sm:w-auto">
-                    <Link to="/profile">View Profile</Link>
+                    <Link to="/profile">{t('nav.profile')}</Link>
                   </Button>
                 </motion.div>
               </div>
@@ -134,13 +159,25 @@ export default function Burn() {
               <div className="scroll-card p-4 sm:p-6 md:p-8 border-destructive/30">
                 <div className="flex items-center gap-2 sm:gap-3 text-destructive mb-4 sm:mb-6">
                   <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
-                  <h3 className="font-display text-base sm:text-lg tracking-wider">Confirm Burn</h3>
+                  <h3 className="font-display text-base sm:text-lg tracking-wider">{t('burn.confirm_burn')}</h3>
                 </div>
 
                 <p className="text-muted-foreground text-xs sm:text-sm mb-4 sm:mb-6">
                   This action is <strong className="text-foreground">irreversible</strong>. 
                   Your Ritual NFT will be permanently destroyed.
                 </p>
+
+                {/* OG Status Preview */}
+                {(profile?.role === 'visitor' || profile?.role === 'participant') && (
+                  <div className="bg-primary/10 border border-primary/30 p-3 mb-4 text-center">
+                    <p className="text-xs text-muted-foreground mb-1">Burning unlocks</p>
+                    <div className="flex items-center justify-center gap-2">
+                      <Star className="w-4 h-4 text-primary" />
+                      <span className="font-display text-primary">OG Status</span>
+                      <Star className="w-4 h-4 text-primary" />
+                    </div>
+                  </div>
+                )}
 
                 <div className="bg-muted/30 p-3 sm:p-4 border border-border/50 mb-4 sm:mb-6">
                   <div className="flex justify-between text-xs sm:text-sm mb-2">
@@ -159,7 +196,7 @@ export default function Burn() {
 
                 <div className="mb-4 sm:mb-6">
                   <label className="text-xs sm:text-sm text-muted-foreground block mb-2">
-                    Type <span className="text-foreground font-bold">RELEASE</span> to confirm
+                    {t('burn.type_release')}
                   </label>
                   <Input
                     value={confirmText}
@@ -175,7 +212,7 @@ export default function Burn() {
                     onClick={() => { setStep('select'); setConfirmText(''); }}
                     className="flex-1"
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                   <Button 
                     variant="destructive"
@@ -184,7 +221,7 @@ export default function Burn() {
                     className="flex-1 font-display tracking-wider"
                   >
                     <Flame className="w-4 h-4 mr-2" />
-                    Burn NFT
+                    {t('burn.burn_nft')}
                   </Button>
                 </div>
               </div>
@@ -253,12 +290,12 @@ export default function Burn() {
               className="max-w-md mx-auto text-center scroll-card p-6 sm:p-8 md:p-12"
             >
               <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block opacity-50">🔥</span>
-              <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">No NFTs to Burn</h2>
+              <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">{t('burn.no_nfts')}</h2>
               <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
-                Complete the ritual and mint your NFT first.
+                {t('burn.complete_first')}
               </p>
               <Button asChild variant="outline" className="font-display tracking-wider w-full sm:w-auto">
-                <Link to="/ritual">Enter The Chamber</Link>
+                <Link to="/ritual">{t('nav.ritual')}</Link>
               </Button>
             </motion.div>
           )}

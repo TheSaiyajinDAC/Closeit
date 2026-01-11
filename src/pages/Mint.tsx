@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
+import { Confetti } from '@/components/animations';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ export default function Mint() {
 
   return (
     <Layout>
+      <Confetti isActive={mintSuccess} particleCount={80} duration={5000} />
       <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-8 sm:mb-12">
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE SEAL</h1>

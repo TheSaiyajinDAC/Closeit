@@ -14,19 +14,23 @@ export default function Ritual() {
   const { profile, timeRemaining, startRitual, signRitualDay, canMint } = useRitual(address);
   const [showDoorClose, setShowDoorClose] = useState(false);
   const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
+  const [nextSignTime, setNextSignTime] = useState<Date | null>(null);
 
   const handleSign = async () => {
     const result = await signRitualDay(signMessage);
     if (result.success) {
       triggerFeedback('ritual-sign');
       setLastSignedDay(result.day || null);
+      // Set next sign time to 24 hours from now
+      const next = new Date();
+      next.setHours(next.getHours() + 24);
+      setNextSignTime(next);
       setShowDoorClose(true);
     }
   };
 
   const handleDoorCloseComplete = () => {
     setShowDoorClose(false);
-    setLastSignedDay(null);
   };
 
   if (!isConnected) {
@@ -60,7 +64,9 @@ export default function Ritual() {
       {/* Door Close Animation */}
       <DoorCloseAnimation 
         trigger={showDoorClose} 
-        onComplete={handleDoorCloseComplete} 
+        onComplete={handleDoorCloseComplete}
+        dayCompleted={lastSignedDay || 1}
+        nextSignTime={nextSignTime}
       />
 
       <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">

@@ -1,3 +1,5 @@
+import { generateUUID } from './utils';
+
 export type RitualStatus = 'not_started' | 'in_progress' | 'completed' | 'failed';
 export type DayStatus = 'locked' | 'pending' | 'complete' | 'failed';
 
@@ -108,7 +110,7 @@ export const getTimeRemaining = (lastSignedAt: string): { hours: number; minutes
 export const createRitualAttempt = (): RitualAttempt => {
   const now = new Date().toISOString();
   return {
-    id: crypto.randomUUID(),
+    id: generateUUID(),
     startedAt: now,
     status: 'in_progress',
     currentDay: 1,

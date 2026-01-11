@@ -11,18 +11,44 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { triggerFeedback } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Ritual() {
   const { t } = useI18n();
+  const { toast } = useToast();
   const { isConnected, address, signMessage } = useWallet();
-  const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint } = useRitual(address);
+  const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint, isLoading } = useRitual(address);
   const { referralCount } = useReferral(address);
   const [showDoorClose, setShowDoorClose] = useState(false);
   const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
   const [nextSignTime, setNextSignTime] = useState<Date | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
 
   // Enable achievement notifications
   useAchievements({ profile, referralCount, enabled: isConnected });
+
+  const handleStartRitual = async () => {
+    if (isStarting || isLoading) return;
+    
+    setIsStarting(true);
+    const result = startRitual();
+    
+    if (result.success) {
+      triggerFeedback('ritual-start');
+      toast({
+        title: t('ritual.start'),
+        description: 'The ritual has begun. Close the door each day.',
+      });
+    } else {
+      toast({
+        title: t('common.error'),
+        description: result.error || 'Failed to start ritual',
+        variant: 'destructive',
+      });
+    }
+    
+    setIsStarting(false);
+  };
 
   const handleSign = async () => {
     if (!canSignToday) return;
@@ -114,8 +140,13 @@ export default function Ritual() {
             <p className="text-muted-foreground text-sm sm:text-base mb-6 sm:mb-8">
               {t('ritual.begin_journey')}
             </p>
-            <Button onClick={startRitual} size="lg" className="font-display tracking-wider animate-glow-pulse w-full sm:w-auto">
-              {t('ritual.start_ritual')}
+            <Button 
+              onClick={handleStartRitual} 
+              size="lg" 
+              className="font-display tracking-wider animate-glow-pulse w-full sm:w-auto"
+              disabled={isStarting || isLoading}
+            >
+              {isStarting ? t('common.loading') : t('ritual.start_ritual')}
             </Button>
             
             <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-border/30">
@@ -256,8 +287,12 @@ export default function Ritual() {
                   <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                     {t('ritual.missed_window')}
                   </p>
-                  <Button onClick={startRitual} className="font-display tracking-wider w-full sm:w-auto">
-                    {t('ritual.start_new')}
+                  <Button 
+                    onClick={handleStartRitual} 
+                    className="font-display tracking-wider w-full sm:w-auto"
+                    disabled={isStarting || isLoading}
+                  >
+                    {isStarting ? t('common.loading') : t('ritual.start_new')}
                   </Button>
                 </div>
               </motion.div>

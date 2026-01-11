@@ -12,6 +12,7 @@ import {
   generateRitualMessage,
   canMintNFT,
 } from '@/lib/ritual';
+import { generateUUID } from '@/lib/utils';
 
 const PROFILE_STORAGE_KEY = 'primum_tempus_profile';
 
@@ -129,14 +130,20 @@ export function useRitual(walletAddress: string | null) {
 
   // Start a new ritual attempt
   const startRitual = useCallback(() => {
-    if (!profile) return;
-    if (profile.currentAttempt?.status === 'in_progress') return;
+    if (!profile) {
+      return { success: false, error: 'Profile not loaded' };
+    }
+    if (profile.currentAttempt?.status === 'in_progress') {
+      return { success: false, error: 'Ritual already in progress' };
+    }
 
     const attempt = createRitualAttempt();
     updateProfile({
       currentAttempt: attempt,
       role: profile.role === 'visitor' ? 'participant' : profile.role,
     });
+    
+    return { success: true };
   }, [profile, updateProfile]);
 
   // Sign the ritual statement for current day
@@ -196,7 +203,7 @@ export function useRitual(walletAddress: string | null) {
 
     // Mock mint - in production this would call the smart contract
     const nft = {
-      id: crypto.randomUUID(),
+      id: generateUUID(),
       type: 'ritual' as const,
       tokenId: `${Date.now()}`,
       chainId: profile.chainId,

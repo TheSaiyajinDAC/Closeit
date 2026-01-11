@@ -16,6 +16,7 @@ import { getActiveChains } from '@/lib/chains';
 const navLinks = [
   { path: '/', label: 'Home' },
   { path: '/ritual', label: 'The Chamber' },
+  { path: '/leaderboard', label: 'Leaderboard' },
   { path: '/mint', label: 'The Seal' },
   { path: '/burn', label: 'The Release' },
   { path: '/cofounder', label: 'Co-Founder' },

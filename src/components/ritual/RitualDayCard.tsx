@@ -8,6 +8,8 @@ interface RitualDayCardProps {
   signature?: string;
   signedAt?: string;
   isCurrentDay: boolean;
+  canSign?: boolean;
+  timeUntilSign?: { hours: number; minutes: number; seconds: number };
   onSign?: () => void;
 }
 
@@ -18,8 +20,22 @@ const statusConfig: Record<DayStatus, { label: string; className: string; symbol
   failed: { label: 'Failed', className: 'ritual-day-failed', symbol: '✗' },
 };
 
-export function RitualDayCard({ day, status, signature, signedAt, isCurrentDay, onSign }: RitualDayCardProps) {
+function formatTime(time: { hours: number; minutes: number; seconds: number }): string {
+  return `${time.hours.toString().padStart(2, '0')}:${time.minutes.toString().padStart(2, '0')}:${time.seconds.toString().padStart(2, '0')}`;
+}
+
+export function RitualDayCard({ 
+  day, 
+  status, 
+  signature, 
+  signedAt, 
+  isCurrentDay, 
+  canSign = true,
+  timeUntilSign,
+  onSign 
+}: RitualDayCardProps) {
   const config = statusConfig[status];
+  const isWaiting = isCurrentDay && status === 'pending' && !canSign && timeUntilSign;
 
   return (
     <motion.div
@@ -29,7 +45,7 @@ export function RitualDayCard({ day, status, signature, signedAt, isCurrentDay, 
       className={cn(
         'scroll-card p-6 flex flex-col items-center text-center',
         config.className,
-        isCurrentDay && status === 'pending' && 'animate-glow-pulse'
+        isCurrentDay && status === 'pending' && canSign && 'animate-glow-pulse'
       )}
     >
       {/* Day Number */}
@@ -48,11 +64,12 @@ export function RitualDayCard({ day, status, signature, signedAt, isCurrentDay, 
       <span className={cn(
         'text-xs uppercase tracking-widest',
         status === 'complete' && 'text-ritual-complete',
-        status === 'pending' && 'text-primary',
+        status === 'pending' && canSign && 'text-primary',
+        status === 'pending' && !canSign && 'text-muted-foreground',
         status === 'failed' && 'text-destructive',
         status === 'locked' && 'text-muted-foreground'
       )}>
-        {config.label}
+        {isWaiting ? 'Waiting' : config.label}
       </span>
 
       {/* Signed At */}
@@ -62,15 +79,29 @@ export function RitualDayCard({ day, status, signature, signedAt, isCurrentDay, 
         </p>
       )}
 
-      {/* Sign Button */}
-      {status === 'pending' && isCurrentDay && onSign && (
+      {/* Waiting countdown */}
+      {isWaiting && (
+        <motion.div
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-3 p-2 bg-muted/30 border border-border/50 rounded"
+        >
+          <p className="text-[10px] text-muted-foreground mb-1">DOOR OPENS IN</p>
+          <p className="font-mono text-sm text-primary font-bold">
+            {formatTime(timeUntilSign)}
+          </p>
+        </motion.div>
+      )}
+
+      {/* Sign Button - only show if can sign */}
+      {status === 'pending' && isCurrentDay && canSign && onSign && (
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={onSign}
           className="mt-4 px-6 py-2 bg-primary text-primary-foreground font-display text-sm tracking-wider hover-glow"
         >
-          Sign Ritual
+          Close The Door
         </motion.button>
       )}
 

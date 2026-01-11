@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerFeedback } from '@/lib/feedback';
 import { Confetti } from './Confetti';
+import { X } from 'lucide-react';
 
 interface DoorCloseAnimationProps {
   onComplete?: () => void;
@@ -46,18 +47,20 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
         triggerFeedback('mint-success');
       }, 1800);
 
-      const doneTimer = setTimeout(() => {
-        setPhase('done');
-        onComplete?.();
-      }, 5000);
+      // No auto-dismiss - user must click to continue
 
       return () => {
         clearTimeout(sealTimer);
         clearTimeout(celebrateTimer);
-        clearTimeout(doneTimer);
       };
     }
-  }, [trigger, phase, onComplete]);
+  }, [trigger, phase]);
+
+  const handleDismiss = () => {
+    setPhase('done');
+    setShowConfetti(false);
+    onComplete?.();
+  };
 
   // Countdown timer
   useEffect(() => {
@@ -264,10 +267,33 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
                         </p>
                       </motion.div>
                     )}
+                    {/* Dismiss button */}
+                    <motion.button
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 1 }}
+                      onClick={handleDismiss}
+                      className="mt-4 px-6 py-2 bg-primary text-primary-foreground font-display text-sm tracking-wider hover:bg-primary/90 transition-colors"
+                    >
+                      Continue
+                    </motion.button>
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
+
+            {/* Close button in corner */}
+            {phase === 'celebrating' && (
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.5 }}
+                onClick={handleDismiss}
+                className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -11,12 +11,14 @@ import { triggerFeedback } from '@/lib/feedback';
 
 export default function Ritual() {
   const { isConnected, address, signMessage } = useWallet();
-  const { profile, timeRemaining, startRitual, signRitualDay, canMint } = useRitual(address);
+  const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint } = useRitual(address);
   const [showDoorClose, setShowDoorClose] = useState(false);
   const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
   const [nextSignTime, setNextSignTime] = useState<Date | null>(null);
 
   const handleSign = async () => {
+    if (!canSignToday) return;
+    
     const result = await signRitualDay(signMessage);
     if (result.success) {
       triggerFeedback('ritual-sign');
@@ -26,6 +28,8 @@ export default function Ritual() {
       next.setHours(next.getHours() + 24);
       setNextSignTime(next);
       setShowDoorClose(true);
+    } else if (result.error) {
+      console.log('Sign failed:', result.error);
     }
   };
 
@@ -159,6 +163,8 @@ export default function Ritual() {
                   signature={day.signature}
                   signedAt={day.signedAt}
                   isCurrentDay={attempt.currentDay === day.day}
+                  canSign={canSignToday}
+                  timeUntilSign={timeUntilNextSign}
                   onSign={handleSign}
                 />
               ))}

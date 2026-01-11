@@ -6,6 +6,7 @@ import { useRitual } from '@/hooks/useRitual';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { Check, Loader2 } from 'lucide-react';
+import { triggerFeedback } from '@/lib/feedback';
 
 export default function Mint() {
   const { isConnected, address, chain } = useWallet();
@@ -22,6 +23,7 @@ export default function Mint() {
     if (result.success) {
       setTxHash(`0x${Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('')}`);
       setMintSuccess(true);
+      triggerFeedback('mint-success');
     }
     setIsMinting(false);
   };

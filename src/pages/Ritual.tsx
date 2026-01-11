@@ -7,6 +7,7 @@ import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { triggerFeedback } from '@/lib/feedback';
 
 export default function Ritual() {
   const { isConnected, address, signMessage } = useWallet();
@@ -17,6 +18,7 @@ export default function Ritual() {
   const handleSign = async () => {
     const result = await signRitualDay(signMessage);
     if (result.success) {
+      triggerFeedback('ritual-sign');
       setLastSignedDay(result.day || null);
       setShowDoorClose(true);
     }

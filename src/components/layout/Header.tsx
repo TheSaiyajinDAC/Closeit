@@ -48,22 +48,31 @@ export function Header() {
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-1">
-              {navLinks.map(({ path, label }) => (
-                <Link
-                  key={path}
-                  to={path}
-                  className={cn(
-                    'px-3 py-2 text-sm font-body transition-colors',
-                    location.pathname === path
-                      ? 'text-primary'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {label}
-                </Link>
-              ))}
+            {/* Desktop Navigation - Dropdown Menu */}
+            <nav className="hidden md:flex items-center gap-1">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2 font-display tracking-wider">
+                    <span>Navigation</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="center" className="bg-card border-border w-48">
+                  {navLinks.map(({ path, label }) => (
+                    <DropdownMenuItem key={path} asChild>
+                      <Link
+                        to={path}
+                        className={cn(
+                          'w-full cursor-pointer font-body',
+                          location.pathname === path && 'text-primary bg-primary/10'
+                        )}
+                      >
+                        {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </nav>
 
             {/* Wallet Connection & Mobile Menu Toggle */}
@@ -141,7 +150,7 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="lg:hidden p-2"
+                className="md:hidden p-2"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -158,7 +167,7 @@ export function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 lg:hidden"
+            className="fixed inset-0 z-40 md:hidden"
           >
             {/* Backdrop */}
             <motion.div

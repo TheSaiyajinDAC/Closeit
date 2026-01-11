@@ -63,7 +63,11 @@ export default function Ritual() {
       setNextSignTime(next);
       setShowDoorClose(true);
     } else if (result.error) {
-      console.log('Sign failed:', result.error);
+      toast({
+        title: t('common.error'),
+        description: result.error,
+        variant: 'destructive',
+      });
     }
   };
 

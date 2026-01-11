@@ -178,15 +178,8 @@ export function useRitual(walletAddress: string | null) {
     
     // Check if this was the final day
     if (updatedAttempt.status === 'completed') {
-      // Determine if user is OG (early completer)
-      const isEarlyCompleter = profile.attempts.filter(a => a.status === 'completed').length < 100;
-      
-      updateProfile({
-        currentAttempt: updatedAttempt,
-        role: isEarlyCompleter && profile.role !== 'cofounder' && profile.role !== 'team' 
-          ? 'og' 
-          : profile.role,
-      });
+      // Note: OG status is now granted when burning NFT, not on completion
+      updateProfile({ currentAttempt: updatedAttempt });
     } else {
       updateProfile({ currentAttempt: updatedAttempt });
     }
@@ -225,7 +218,7 @@ export function useRitual(walletAddress: string | null) {
     return { success: true, nft };
   }, [profile, updateProfile]);
 
-  // Burn NFT and claim rewards
+  // Burn NFT and claim rewards - also upgrades to OG status!
   const burnNFTAndClaim = useCallback(async (nftId: string) => {
     if (!profile) return { success: false, error: 'No profile' };
     
@@ -237,6 +230,9 @@ export function useRitual(walletAddress: string | null) {
     // Mock burn and claim - in production this would call the smart contract
     const rewardAmount = nft.isOG ? 1000 : 500; // OG gets more rewards
     
+    // Upgrade to OG status when burning NFT (if not already cofounder/team)
+    const shouldUpgradeToOG = profile.role === 'visitor' || profile.role === 'participant';
+    
     updateProfile({
       nfts: profile.nfts.map(n => 
         n.id === nftId 
@@ -244,9 +240,10 @@ export function useRitual(walletAddress: string | null) {
           : n
       ),
       totalRewardsClaimed: profile.totalRewardsClaimed + rewardAmount,
+      role: shouldUpgradeToOG ? 'og' : profile.role,
     });
 
-    return { success: true, rewardAmount };
+    return { success: true, rewardAmount, upgradedToOG: shouldUpgradeToOG };
   }, [profile, updateProfile]);
 
   return {

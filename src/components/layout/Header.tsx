@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useWallet } from '@/hooks/useWallet';
+import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { ChevronDown, Menu, X } from 'lucide-react';
+import { LanguageSelector } from '@/components/LanguageSelector';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +15,23 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { getActiveChains } from '@/lib/chains';
 
-const navLinks = [
-  { path: '/', label: 'Home' },
-  { path: '/ritual', label: 'The Chamber' },
-  { path: '/leaderboard', label: 'Leaderboard' },
-  { path: '/mint', label: 'The Seal' },
-  { path: '/burn', label: 'The Release' },
-  { path: '/cofounder', label: 'Co-Founder' },
-  { path: '/treasury', label: 'The Vault' },
-  { path: '/profile', label: 'Status' },
-];
-
 export function Header() {
   const location = useLocation();
   const { isConnected, address, chain, connect, disconnect, switchChain, formatAddress } = useWallet();
+  const { t } = useI18n();
   const activeChains = getActiveChains();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navLinks = [
+    { path: '/', label: 'Home' },
+    { path: '/ritual', label: t('nav.ritual') },
+    { path: '/leaderboard', label: t('nav.leaderboard') },
+    { path: '/mint', label: t('nav.mint') },
+    { path: '/burn', label: t('nav.burn') },
+    { path: '/cofounder', label: t('nav.cofounder') },
+    { path: '/treasury', label: t('nav.treasury') },
+    { path: '/profile', label: t('nav.profile') },
+  ];
 
   return (
     <>
@@ -76,8 +79,11 @@ export function Header() {
               </DropdownMenu>
             </nav>
 
-            {/* Wallet Connection & Mobile Menu Toggle */}
+            {/* Wallet Connection, Language & Mobile Menu Toggle */}
             <div className="flex items-center gap-2 sm:gap-3">
+              {/* Language Selector */}
+              <LanguageSelector />
+
               {isConnected && chain && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -114,10 +120,10 @@ export function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="bg-card border-border">
                     <DropdownMenuItem asChild>
-                      <Link to="/profile">View Profile</Link>
+                      <Link to="/profile">{t('nav.profile')}</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={disconnect} className="text-destructive">
-                      Disconnect
+                      {t('common.disconnect')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -125,7 +131,7 @@ export function Header() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button size="sm" className="font-display tracking-wider text-xs sm:text-sm px-2 sm:px-4">
-                      <span className="hidden sm:inline">Connect Wallet</span>
+                      <span className="hidden sm:inline">{t('common.connect_wallet')}</span>
                       <span className="sm:hidden">Connect</span>
                     </Button>
                   </DropdownMenuTrigger>

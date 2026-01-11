@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { triggerFeedback } from '@/lib/feedback';
 
 interface DoorCloseAnimationProps {
   onComplete?: () => void;
@@ -9,23 +10,34 @@ interface DoorCloseAnimationProps {
 export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAnimationProps) {
   const [phase, setPhase] = useState<'idle' | 'closing' | 'sealed' | 'done'>('idle');
 
-  const startAnimation = () => {
-    if (phase !== 'idle') return;
-    setPhase('closing');
-    
-    setTimeout(() => {
-      setPhase('sealed');
-    }, 1500);
+  // Reset when trigger changes from true to false
+  useEffect(() => {
+    if (!trigger && phase === 'done') {
+      setPhase('idle');
+    }
+  }, [trigger, phase]);
 
-    setTimeout(() => {
-      setPhase('done');
-      onComplete?.();
-    }, 3000);
-  };
+  // Start animation when trigger becomes true
+  useEffect(() => {
+    if (trigger && phase === 'idle') {
+      setPhase('closing');
+      triggerFeedback('door-close');
+      
+      const sealTimer = setTimeout(() => {
+        setPhase('sealed');
+      }, 1500);
 
-  if (trigger && phase === 'idle') {
-    startAnimation();
-  }
+      const doneTimer = setTimeout(() => {
+        setPhase('done');
+        onComplete?.();
+      }, 3000);
+
+      return () => {
+        clearTimeout(sealTimer);
+        clearTimeout(doneTimer);
+      };
+    }
+  }, [trigger, phase, onComplete]);
 
   return (
     <AnimatePresence>
@@ -37,7 +49,7 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="relative w-80 h-96">
+          <div className="relative w-64 sm:w-80 h-80 sm:h-96">
             {/* Door Frame */}
             <div className="absolute inset-0 border-4 border-primary/40 bg-muted/20">
               {/* Frame corners */}
@@ -68,7 +80,7 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
                 animate={{ opacity: phase === 'sealed' ? 1 : 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <span className="text-2xl text-primary/50">P</span>
+                <span className="text-xl sm:text-2xl text-primary/50">P</span>
               </motion.div>
             </motion.div>
 
@@ -93,7 +105,7 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
                 animate={{ opacity: phase === 'sealed' ? 1 : 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <span className="text-2xl text-primary/50">T</span>
+                <span className="text-xl sm:text-2xl text-primary/50">T</span>
               </motion.div>
             </motion.div>
 
@@ -107,14 +119,14 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
               }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <div className="w-16 h-16 rounded-full border-2 border-primary bg-background flex items-center justify-center">
-                <span className="text-2xl">🔒</span>
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-primary bg-background flex items-center justify-center">
+                <span className="text-xl sm:text-2xl">🔒</span>
               </div>
             </motion.div>
 
             {/* Glow effect on seal */}
             <motion.div
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 rounded-full"
               initial={{ opacity: 0 }}
               animate={{ opacity: phase === 'sealed' ? [0, 0.5, 0.3] : 0 }}
               transition={{ duration: 1, delay: 0.5 }}
@@ -126,13 +138,13 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
 
           {/* Text */}
           <motion.div
-            className="absolute bottom-20 left-0 right-0 text-center"
+            className="absolute bottom-16 sm:bottom-20 left-0 right-0 text-center px-4"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
           >
             <motion.p 
-              className="font-display text-lg tracking-[0.2em] text-primary"
+              className="font-display text-base sm:text-lg tracking-[0.2em] text-primary"
               animate={{ opacity: phase === 'sealed' ? [1, 0.5, 1] : 1 }}
               transition={{ duration: 2, repeat: phase === 'sealed' ? 0 : Infinity }}
             >
@@ -140,7 +152,7 @@ export function DoorCloseAnimation({ onComplete, trigger = false }: DoorCloseAni
               {phase === 'sealed' && 'THE DOOR IS SEALED'}
             </motion.p>
             <motion.p
-              className="font-script text-sm italic text-muted-foreground mt-2"
+              className="font-script text-xs sm:text-sm italic text-muted-foreground mt-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: phase === 'sealed' ? 1 : 0 }}
               transition={{ delay: 0.8 }}

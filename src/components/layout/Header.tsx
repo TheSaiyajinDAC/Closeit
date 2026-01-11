@@ -1,9 +1,10 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useWallet } from '@/hooks/useWallet';
 import { Button } from '@/components/ui/button';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,115 +27,185 @@ export function Header() {
   const location = useLocation();
   const { isConnected, address, chain, connect, disconnect, switchChain, formatAddress } = useWallet();
   const activeChains = getActiveChains();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border/50"
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
-            <span className="text-2xl">🚪</span>
-            <div className="flex flex-col">
-              <span className="font-display text-sm tracking-wider text-primary">PRIMUM TEMPUS</span>
-              <span className="text-[10px] text-muted-foreground tracking-widest">CLOSE THE DOOR</span>
-            </div>
-          </Link>
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border/50"
+      >
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2 sm:gap-3">
+              <span className="text-xl sm:text-2xl">🚪</span>
+              <div className="flex flex-col">
+                <span className="font-display text-xs sm:text-sm tracking-wider text-primary">PRIMUM TEMPUS</span>
+                <span className="text-[8px] sm:text-[10px] text-muted-foreground tracking-widest hidden sm:block">CLOSE THE DOOR</span>
+              </div>
+            </Link>
 
-          {/* Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map(({ path, label }) => (
-              <Link
-                key={path}
-                to={path}
-                className={cn(
-                  'px-3 py-2 text-sm font-body transition-colors',
-                  location.pathname === path
-                    ? 'text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.map(({ path, label }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className={cn(
+                    'px-3 py-2 text-sm font-body transition-colors',
+                    location.pathname === path
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Wallet Connection & Mobile Menu Toggle */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {isConnected && chain && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 chain-badge px-2 sm:px-3">
+                      <span>{chain.icon}</span>
+                      <span className="hidden sm:inline">{chain.shortName}</span>
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="bg-card border-border">
+                    {activeChains.map((c) => (
+                      <DropdownMenuItem
+                        key={c.id}
+                        onClick={() => switchChain(c.id)}
+                        className={cn(
+                          'gap-2 cursor-pointer',
+                          c.id === chain.id && 'bg-primary/10 text-primary'
+                        )}
+                      >
+                        <span>{c.icon}</span>
+                        <span>{c.name}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
+              {isConnected ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="font-mono text-xs px-2 sm:px-3">
+                      {formatAddress(address)}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="bg-card border-border">
+                    <DropdownMenuItem asChild>
+                      <Link to="/profile">View Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={disconnect} className="text-destructive">
+                      Disconnect
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="sm" className="font-display tracking-wider text-xs sm:text-sm px-2 sm:px-4">
+                      <span className="hidden sm:inline">Connect Wallet</span>
+                      <span className="sm:hidden">Connect</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="bg-card border-border w-64">
+                    <div className="p-2 text-xs text-muted-foreground border-b border-border mb-2">
+                      Select a chain to connect
+                    </div>
+                    {activeChains.map((c) => (
+                      <DropdownMenuItem
+                        key={c.id}
+                        onClick={() => connect(c.id)}
+                        className="gap-2 cursor-pointer"
+                      >
+                        <span>{c.icon}</span>
+                        <span>{c.name}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
+              {/* Mobile Menu Toggle */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden p-2"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Wallet Connection */}
-          <div className="flex items-center gap-3">
-            {isConnected && chain && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2 chain-badge">
-                    <span>{chain.icon}</span>
-                    <span className="hidden sm:inline">{chain.shortName}</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-card border-border">
-                  {activeChains.map((c) => (
-                    <DropdownMenuItem
-                      key={c.id}
-                      onClick={() => switchChain(c.id)}
-                      className={cn(
-                        'gap-2 cursor-pointer',
-                        c.id === chain.id && 'bg-primary/10 text-primary'
-                      )}
-                    >
-                      <span>{c.icon}</span>
-                      <span>{c.name}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
-            {isConnected ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="font-mono text-xs">
-                    {formatAddress(address)}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-card border-border">
-                  <DropdownMenuItem asChild>
-                    <Link to="/profile">View Profile</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={disconnect} className="text-destructive">
-                    Disconnect
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" className="font-display tracking-wider">
-                    Connect Wallet
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-card border-border w-64">
-                  <div className="p-2 text-xs text-muted-foreground border-b border-border mb-2">
-                    Select a chain to connect
-                  </div>
-                  {activeChains.map((c) => (
-                    <DropdownMenuItem
-                      key={c.id}
-                      onClick={() => connect(c.id)}
-                      className="gap-2 cursor-pointer"
-                    >
-                      <span>{c.icon}</span>
-                      <span>{c.name}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </motion.header>
+      </motion.header>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 lg:hidden"
+          >
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            
+            {/* Menu Panel */}
+            <motion.nav
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="absolute right-0 top-14 bottom-0 w-64 bg-card border-l border-border/50 p-6"
+            >
+              <div className="flex flex-col gap-2">
+                {navLinks.map(({ path, label }) => (
+                  <Link
+                    key={path}
+                    to={path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      'px-4 py-3 font-display text-sm tracking-wider transition-colors border border-transparent',
+                      location.pathname === path
+                        ? 'text-primary bg-primary/10 border-primary/30'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+                    )}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Mobile Decorative Element */}
+              <div className="mt-8 pt-8 border-t border-border/30 text-center">
+                <p className="font-script text-xs italic text-muted-foreground">
+                  "The door awaits..."
+                </p>
+                <span className="text-2xl mt-2 block">🚪</span>
+              </div>
+            </motion.nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

@@ -34,11 +34,11 @@ export default function Burn() {
   if (!isConnected) {
     return (
       <Layout>
-        <div className="min-h-[80vh] flex items-center justify-center">
-          <div className="text-center scroll-card p-12">
-            <span className="text-6xl mb-6 block">🔒</span>
-            <h1 className="font-display text-3xl tracking-wider mb-4">Connect Your Wallet</h1>
-            <p className="text-muted-foreground">You must connect a wallet to access The Release</p>
+        <div className="min-h-[80vh] flex items-center justify-center px-4">
+          <div className="text-center scroll-card p-6 sm:p-8 md:p-12 max-w-md w-full">
+            <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block">🔒</span>
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">Connect Your Wallet</h1>
+            <p className="text-muted-foreground text-sm sm:text-base">You must connect a wallet to access The Release</p>
           </div>
         </div>
       </Layout>
@@ -47,10 +47,10 @@ export default function Burn() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-16">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-12">
-          <h1 className="font-display text-4xl tracking-wider text-primary mb-4">THE RELEASE</h1>
-          <p className="font-body text-muted-foreground">Burn your NFT to claim $RITUAL rewards</p>
+      <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-8 sm:mb-12">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE RELEASE</h1>
+          <p className="font-body text-sm sm:text-base text-muted-foreground">Burn your NFT to claim $RITUAL rewards</p>
         </motion.div>
 
         <AnimatePresence mode="wait">
@@ -61,7 +61,7 @@ export default function Burn() {
               animate={{ opacity: 1, scale: 1 }}
               className="max-w-lg mx-auto text-center"
             >
-              <div className="scroll-card p-12 relative overflow-hidden">
+              <div className="scroll-card p-6 sm:p-8 md:p-12 relative overflow-hidden">
                 {/* Celebration particles */}
                 {[...Array(20)].map((_, i) => (
                   <motion.div
@@ -73,7 +73,7 @@ export default function Burn() {
                       x: (Math.random() - 0.5) * 200
                     }}
                     transition={{ duration: 2, delay: i * 0.1 }}
-                    className="absolute bottom-0 left-1/2 text-2xl"
+                    className="absolute bottom-0 left-1/2 text-lg sm:text-2xl"
                     style={{ left: `${30 + Math.random() * 40}%` }}
                   >
                     {['✨', '🔥', '💫', '⭐'][Math.floor(Math.random() * 4)]}
@@ -85,7 +85,7 @@ export default function Burn() {
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', delay: 0.3 }}
                 >
-                  <span className="text-7xl mb-6 block">🔥</span>
+                  <span className="text-5xl sm:text-6xl md:text-7xl mb-4 sm:mb-6 block">🔥</span>
                 </motion.div>
                 
                 <motion.div
@@ -93,16 +93,16 @@ export default function Burn() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
                 >
-                  <h2 className="font-display text-2xl tracking-wider mb-2 text-primary">NFT Released!</h2>
-                  <p className="text-muted-foreground mb-6">The ritual is complete. Your rewards await.</p>
+                  <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-2 text-primary">NFT Released!</h2>
+                  <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">The ritual is complete. Your rewards await.</p>
                   
-                  <div className="bg-primary/10 border border-primary/30 p-6 mb-6">
-                    <p className="text-sm text-muted-foreground mb-2">Rewards Claimed</p>
-                    <p className="text-4xl font-display text-primary">{rewardAmount.toLocaleString()}</p>
-                    <p className="text-sm text-primary">$RITUAL</p>
+                  <div className="bg-primary/10 border border-primary/30 p-4 sm:p-6 mb-4 sm:mb-6">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-2">Rewards Claimed</p>
+                    <p className="text-3xl sm:text-4xl font-display text-primary">{rewardAmount.toLocaleString()}</p>
+                    <p className="text-xs sm:text-sm text-primary">$RITUAL</p>
                   </div>
 
-                  <Button asChild className="font-display tracking-wider">
+                  <Button asChild className="font-display tracking-wider w-full sm:w-auto">
                     <Link to="/profile">View Profile</Link>
                   </Button>
                 </motion.div>
@@ -113,16 +113,16 @@ export default function Burn() {
               key="burning"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="max-w-md mx-auto text-center scroll-card p-12"
+              className="max-w-md mx-auto text-center scroll-card p-6 sm:p-8 md:p-12"
             >
               <motion.div
                 animate={{ scale: [1, 1.1, 1], opacity: [1, 0.8, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
-                <Flame className="w-20 h-20 mx-auto text-destructive mb-6" />
+                <Flame className="w-16 h-16 sm:w-20 sm:h-20 mx-auto text-destructive mb-4 sm:mb-6" />
               </motion.div>
-              <h2 className="font-display text-xl tracking-wider mb-4">Releasing...</h2>
-              <p className="text-muted-foreground text-sm">The flames consume the seal...</p>
+              <h2 className="font-display text-lg sm:text-xl tracking-wider mb-3 sm:mb-4">Releasing...</h2>
+              <p className="text-muted-foreground text-xs sm:text-sm">The flames consume the seal...</p>
             </motion.div>
           ) : step === 'confirm' && selectedNFTData ? (
             <motion.div
@@ -131,45 +131,45 @@ export default function Burn() {
               animate={{ opacity: 1, y: 0 }}
               className="max-w-md mx-auto"
             >
-              <div className="scroll-card p-8 border-destructive/30">
-                <div className="flex items-center gap-3 text-destructive mb-6">
-                  <AlertTriangle className="w-6 h-6" />
-                  <h3 className="font-display text-lg tracking-wider">Confirm Burn</h3>
+              <div className="scroll-card p-4 sm:p-6 md:p-8 border-destructive/30">
+                <div className="flex items-center gap-2 sm:gap-3 text-destructive mb-4 sm:mb-6">
+                  <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <h3 className="font-display text-base sm:text-lg tracking-wider">Confirm Burn</h3>
                 </div>
 
-                <p className="text-muted-foreground text-sm mb-6">
+                <p className="text-muted-foreground text-xs sm:text-sm mb-4 sm:mb-6">
                   This action is <strong className="text-foreground">irreversible</strong>. 
                   Your Ritual NFT will be permanently destroyed.
                 </p>
 
-                <div className="bg-muted/30 p-4 border border-border/50 mb-6">
-                  <div className="flex justify-between text-sm mb-2">
+                <div className="bg-muted/30 p-3 sm:p-4 border border-border/50 mb-4 sm:mb-6">
+                  <div className="flex justify-between text-xs sm:text-sm mb-2">
                     <span className="text-muted-foreground">NFT ID</span>
-                    <span className="font-mono text-xs">{selectedNFTData.tokenId}</span>
+                    <span className="font-mono text-[10px] sm:text-xs">{selectedNFTData.tokenId}</span>
                   </div>
-                  <div className="flex justify-between text-sm mb-2">
+                  <div className="flex justify-between text-xs sm:text-sm mb-2">
                     <span className="text-muted-foreground">Status</span>
                     <span>{selectedNFTData.isOG ? '⭐ OG' : 'Standard'}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span className="text-muted-foreground">Expected Reward</span>
                     <span className="text-primary font-display">{expectedReward} $RITUAL</span>
                   </div>
                 </div>
 
-                <div className="mb-6">
-                  <label className="text-sm text-muted-foreground block mb-2">
+                <div className="mb-4 sm:mb-6">
+                  <label className="text-xs sm:text-sm text-muted-foreground block mb-2">
                     Type <span className="text-foreground font-bold">RELEASE</span> to confirm
                   </label>
                   <Input
                     value={confirmText}
                     onChange={(e) => setConfirmText(e.target.value)}
                     placeholder="RELEASE"
-                    className="text-center font-display tracking-widest"
+                    className="text-center font-display tracking-widest text-sm"
                   />
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                   <Button 
                     variant="outline" 
                     onClick={() => { setStep('select'); setConfirmText(''); }}
@@ -196,38 +196,38 @@ export default function Burn() {
               animate={{ opacity: 1, y: 0 }}
               className="max-w-2xl mx-auto"
             >
-              <div className="grid gap-4 mb-8">
+              <div className="grid gap-3 sm:gap-4 mb-6 sm:mb-8">
                 {burnableNFTs.map((nft) => (
                   <motion.div
                     key={nft.id}
                     whileHover={{ scale: 1.01 }}
                     onClick={() => setSelectedNFT(nft.id)}
-                    className={`scroll-card p-6 cursor-pointer transition-all ${
+                    className={`scroll-card p-4 sm:p-6 cursor-pointer transition-all ${
                       selectedNFT === nft.id 
                         ? 'ring-2 ring-primary bg-primary/5' 
                         : 'hover:bg-muted/20'
                     }`}
                   >
-                    <div className="flex items-center gap-6">
-                      <div className="w-16 h-16 bg-muted/30 border border-border/50 flex items-center justify-center">
-                        <span className="text-2xl">📜</span>
+                    <div className="flex items-center gap-3 sm:gap-6">
+                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-muted/30 border border-border/50 flex items-center justify-center flex-shrink-0">
+                        <span className="text-xl sm:text-2xl">📜</span>
                       </div>
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-display tracking-wider">Ritual NFT</span>
+                          <span className="font-display tracking-wider text-sm sm:text-base">Ritual NFT</span>
                           {nft.isOG && (
-                            <span className="bg-primary/20 text-primary text-xs px-2 py-0.5 font-display">OG</span>
+                            <span className="bg-primary/20 text-primary text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 font-display">OG</span>
                           )}
                         </div>
-                        <p className="text-xs text-muted-foreground font-mono">#{nft.tokenId}</p>
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground font-mono">#{nft.tokenId}</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                           Minted: {new Date(nft.mintedAt).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm text-muted-foreground">Reward</p>
-                        <p className="font-display text-primary">{nft.isOG ? '1,000' : '500'}</p>
-                        <p className="text-xs text-muted-foreground">$RITUAL</p>
+                      <div className="text-right flex-shrink-0">
+                        <p className="text-xs sm:text-sm text-muted-foreground">Reward</p>
+                        <p className="font-display text-primary text-sm sm:text-base">{nft.isOG ? '1,000' : '500'}</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground">$RITUAL</p>
                       </div>
                     </div>
                   </motion.div>
@@ -239,7 +239,7 @@ export default function Burn() {
                   onClick={() => selectedNFT && setStep('confirm')}
                   disabled={!selectedNFT}
                   size="lg"
-                  className="font-display tracking-wider"
+                  className="font-display tracking-wider w-full sm:w-auto"
                 >
                   Proceed to Burn
                 </Button>
@@ -250,14 +250,14 @@ export default function Burn() {
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="max-w-md mx-auto text-center scroll-card p-12"
+              className="max-w-md mx-auto text-center scroll-card p-6 sm:p-8 md:p-12"
             >
-              <span className="text-6xl mb-6 block opacity-50">🔥</span>
-              <h2 className="font-display text-2xl tracking-wider mb-4">No NFTs to Burn</h2>
-              <p className="text-muted-foreground mb-6">
+              <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block opacity-50">🔥</span>
+              <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">No NFTs to Burn</h2>
+              <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                 Complete the ritual and mint your NFT first.
               </p>
-              <Button asChild variant="outline" className="font-display tracking-wider">
+              <Button asChild variant="outline" className="font-display tracking-wider w-full sm:w-auto">
                 <Link to="/ritual">Enter The Chamber</Link>
               </Button>
             </motion.div>

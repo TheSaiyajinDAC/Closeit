@@ -24,7 +24,7 @@ export function CountdownTimer({ hours, minutes, seconds }: CountdownTimerProps)
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="flex items-center gap-2"
+      className="flex items-center justify-center gap-1 sm:gap-2"
     >
       <div className={`countdown-segment ${isExpiring ? 'border-destructive/50' : ''}`}>
         <span className={`value ${isExpiring ? 'text-destructive' : ''}`}>
@@ -33,7 +33,7 @@ export function CountdownTimer({ hours, minutes, seconds }: CountdownTimerProps)
         <span className="label">Hours</span>
       </div>
       
-      <span className="text-primary text-2xl font-display">:</span>
+      <span className="text-primary text-lg sm:text-2xl font-display">:</span>
       
       <div className={`countdown-segment ${isExpiring ? 'border-destructive/50' : ''}`}>
         <span className={`value ${isExpiring ? 'text-destructive' : ''}`}>
@@ -42,7 +42,7 @@ export function CountdownTimer({ hours, minutes, seconds }: CountdownTimerProps)
         <span className="label">Minutes</span>
       </div>
       
-      <span className="text-primary text-2xl font-display">:</span>
+      <span className="text-primary text-lg sm:text-2xl font-display">:</span>
       
       <div className={`countdown-segment ${isExpiring ? 'border-destructive/50' : ''}`}>
         <span className={`value ${isExpiring ? 'text-destructive' : ''}`}>

@@ -30,21 +30,21 @@ export default function Ritual() {
   if (!isConnected) {
     return (
       <Layout>
-        <div className="min-h-[80vh] flex items-center justify-center">
+        <div className="min-h-[80vh] flex items-center justify-center px-4">
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center scroll-card p-12"
+            className="text-center scroll-card p-6 sm:p-8 md:p-12 max-w-md w-full"
           >
             <motion.span 
-              className="text-6xl mb-6 block"
+              className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block"
               animate={{ y: [0, -5, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
             >
               🔒
             </motion.span>
-            <h1 className="font-display text-3xl tracking-wider mb-4">Connect Your Wallet</h1>
-            <p className="text-muted-foreground mb-6">You must connect a wallet to enter The Chamber</p>
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">Connect Your Wallet</h1>
+            <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">You must connect a wallet to enter The Chamber</p>
           </motion.div>
         </div>
       </Layout>
@@ -61,28 +61,28 @@ export default function Ritual() {
         onComplete={handleDoorCloseComplete} 
       />
 
-      <div className="container mx-auto px-4 py-16">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-12">
+      <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-8 sm:mb-12">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', delay: 0.2 }}
-            className="inline-block mb-4"
+            className="inline-block mb-3 sm:mb-4"
           >
-            <span className="text-5xl">🚪</span>
+            <span className="text-4xl sm:text-5xl">🚪</span>
           </motion.div>
-          <h1 className="font-display text-4xl tracking-wider text-primary mb-4">THE CHAMBER</h1>
-          <p className="font-body text-muted-foreground">Your ritual progress awaits</p>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE CHAMBER</h1>
+          <p className="font-body text-sm sm:text-base text-muted-foreground">Your ritual progress awaits</p>
         </motion.div>
 
         {!attempt ? (
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-md mx-auto text-center scroll-card p-12"
+            className="max-w-md mx-auto text-center scroll-card p-6 sm:p-8 md:p-12"
           >
             <motion.span 
-              className="text-5xl mb-6 block"
+              className="text-4xl sm:text-5xl mb-4 sm:mb-6 block"
               animate={{ 
                 filter: ['drop-shadow(0 0 10px hsl(var(--primary) / 0.3))', 'drop-shadow(0 0 20px hsl(var(--primary) / 0.5))', 'drop-shadow(0 0 10px hsl(var(--primary) / 0.3))']
               }}
@@ -90,16 +90,16 @@ export default function Ritual() {
             >
               🕯️
             </motion.span>
-            <h2 className="font-display text-2xl tracking-wider mb-4">Begin Your Ritual</h2>
-            <p className="text-muted-foreground mb-8">
+            <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">Begin Your Ritual</h2>
+            <p className="text-muted-foreground text-sm sm:text-base mb-6 sm:mb-8">
               The three-day journey begins with a single commitment. Are you ready to close the door?
             </p>
-            <Button onClick={startRitual} size="lg" className="font-display tracking-wider animate-glow-pulse">
+            <Button onClick={startRitual} size="lg" className="font-display tracking-wider animate-glow-pulse w-full sm:w-auto">
               Start Ritual
             </Button>
             
-            <div className="mt-8 pt-6 border-t border-border/30">
-              <p className="font-script text-sm italic text-muted-foreground">
+            <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-border/30">
+              <p className="font-script text-xs sm:text-sm italic text-muted-foreground">
                 "Once begun, the door must close within three days..."
               </p>
             </div>
@@ -111,13 +111,13 @@ export default function Ritual() {
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center mb-8"
+                className="text-center mb-6 sm:mb-8"
               >
-                <div className="inline-flex items-center gap-3 bg-primary/10 border border-primary/30 px-6 py-3">
-                  <span className="text-2xl">📅</span>
+                <div className="inline-flex items-center gap-2 sm:gap-3 bg-primary/10 border border-primary/30 px-4 sm:px-6 py-2 sm:py-3">
+                  <span className="text-xl sm:text-2xl">📅</span>
                   <div className="text-left">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Current Day</p>
-                    <p className="font-display text-lg text-primary">Day {attempt.currentDay} of 3</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider">Current Day</p>
+                    <p className="font-display text-sm sm:text-lg text-primary">Day {attempt.currentDay} of 3</p>
                   </div>
                 </div>
               </motion.div>
@@ -127,14 +127,14 @@ export default function Ritual() {
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex justify-center mb-12"
+                className="flex justify-center mb-8 sm:mb-12"
               >
-                <div className="text-center scroll-card p-6">
-                  <p className="text-sm text-muted-foreground mb-3 font-display tracking-wider">
+                <div className="text-center scroll-card p-4 sm:p-6">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 font-display tracking-wider">
                     ⏳ TIME REMAINING TO CLOSE THE DOOR
                   </p>
                   <CountdownTimer {...timeRemaining} />
-                  <p className="text-xs text-muted-foreground mt-3 font-script italic">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 sm:mt-3 font-script italic">
                     Miss this window and the door remains open...
                   </p>
                 </div>
@@ -142,7 +142,7 @@ export default function Ritual() {
             )}
 
             {/* Ritual Progress */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto mb-8 sm:mb-12">
               {attempt.days.map((day) => (
                 <RitualDayCard
                   key={day.day}
@@ -156,7 +156,7 @@ export default function Ritual() {
               ))}
             </div>
 
-            {/* Connection line between days */}
+            {/* Connection line between days - hidden on mobile */}
             <div className="hidden md:flex justify-center items-center gap-4 -mt-8 mb-8">
               {[1, 2].map((i) => (
                 <div key={i} className="flex items-center">
@@ -176,12 +176,12 @@ export default function Ritual() {
                 animate={{ opacity: 1, scale: 1 }} 
                 className="text-center"
               >
-                <div className="scroll-card p-8 max-w-md mx-auto animate-glow-pulse relative overflow-hidden">
+                <div className="scroll-card p-6 sm:p-8 max-w-md mx-auto animate-glow-pulse relative overflow-hidden">
                   {/* Celebration particles */}
                   {[...Array(10)].map((_, i) => (
                     <motion.div
                       key={i}
-                      className="absolute text-xl"
+                      className="absolute text-base sm:text-xl"
                       initial={{ opacity: 0 }}
                       animate={{ 
                         opacity: [0, 1, 0],
@@ -200,19 +200,19 @@ export default function Ritual() {
                   ))}
                   
                   <motion.span 
-                    className="text-5xl mb-4 block"
+                    className="text-4xl sm:text-5xl mb-3 sm:mb-4 block"
                     animate={{ rotate: [0, 10, -10, 0] }}
                     transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
                   >
                     🎉
                   </motion.span>
-                  <h3 className="font-display text-xl tracking-wider mb-2 text-gradient-gold">
+                  <h3 className="font-display text-lg sm:text-xl tracking-wider mb-2 text-gradient-gold">
                     The Door Is Closed!
                   </h3>
-                  <p className="text-muted-foreground mb-6">
+                  <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                     You have completed the three-day ritual. Your commitment is sealed.
                   </p>
-                  <Button asChild size="lg" className="font-display tracking-wider">
+                  <Button asChild size="lg" className="font-display tracking-wider w-full sm:w-auto">
                     <Link to="/mint">Claim Your Seal</Link>
                   </Button>
                 </div>
@@ -226,15 +226,15 @@ export default function Ritual() {
                 animate={{ opacity: 1 }}
                 className="text-center"
               >
-                <div className="scroll-card p-8 max-w-md mx-auto border-destructive/30">
-                  <span className="text-5xl mb-4 block opacity-50">🚪</span>
-                  <h3 className="font-display text-xl tracking-wider mb-2 text-destructive">
+                <div className="scroll-card p-6 sm:p-8 max-w-md mx-auto border-destructive/30">
+                  <span className="text-4xl sm:text-5xl mb-3 sm:mb-4 block opacity-50">🚪</span>
+                  <h3 className="font-display text-lg sm:text-xl tracking-wider mb-2 text-destructive">
                     The Door Remained Open
                   </h3>
-                  <p className="text-muted-foreground mb-6">
+                  <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                     You missed the ritual window. The journey must begin anew.
                   </p>
-                  <Button onClick={startRitual} className="font-display tracking-wider">
+                  <Button onClick={startRitual} className="font-display tracking-wider w-full sm:w-auto">
                     Start New Ritual
                   </Button>
                 </div>

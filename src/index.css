@@ -96,9 +96,15 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -239,19 +245,25 @@
     @apply bg-primary/20 border-primary text-primary;
   }
 
-  /* Countdown Timer */
+  /* Countdown Timer - Responsive */
   .countdown-segment {
-    @apply flex flex-col items-center justify-center p-4;
+    @apply flex flex-col items-center justify-center p-2 sm:p-4;
     @apply bg-muted/30 border border-border/30;
-    min-width: 80px;
+    min-width: 60px;
+  }
+
+  @media (min-width: 640px) {
+    .countdown-segment {
+      min-width: 80px;
+    }
   }
 
   .countdown-segment .value {
-    @apply text-4xl font-display text-primary tabular-nums;
+    @apply text-2xl sm:text-4xl font-display text-primary tabular-nums;
   }
 
   .countdown-segment .label {
-    @apply text-xs uppercase tracking-widest text-muted-foreground mt-1;
+    @apply text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mt-0.5 sm:mt-1;
   }
 }
 
@@ -304,6 +316,11 @@
   .delay-600 { animation-delay: 600ms; }
   .delay-700 { animation-delay: 700ms; }
   .delay-800 { animation-delay: 800ms; }
+
+  /* Mobile touch improvements */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
 }
 
 /* Keyframes */
@@ -356,8 +373,15 @@
 
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
+}
+
+@media (min-width: 640px) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 }
 
 ::-webkit-scrollbar-track {
@@ -377,4 +401,17 @@
 ::selection {
   background: hsl(var(--primary) / 0.3);
   color: hsl(var(--foreground));
+}
+
+/* Improve mobile experience */
+@media (max-width: 640px) {
+  /* Disable hover effects on mobile */
+  .hover-glow:hover {
+    box-shadow: none;
+  }
+  
+  /* Better tap targets */
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
 }

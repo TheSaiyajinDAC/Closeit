@@ -29,11 +29,11 @@ export default function Mint() {
   if (!isConnected) {
     return (
       <Layout>
-        <div className="min-h-[80vh] flex items-center justify-center">
-          <div className="text-center scroll-card p-12">
-            <span className="text-6xl mb-6 block">🔒</span>
-            <h1 className="font-display text-3xl tracking-wider mb-4">Connect Your Wallet</h1>
-            <p className="text-muted-foreground">You must connect a wallet to access The Seal</p>
+        <div className="min-h-[80vh] flex items-center justify-center px-4">
+          <div className="text-center scroll-card p-6 sm:p-8 md:p-12 max-w-md w-full">
+            <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block">🔒</span>
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">Connect Your Wallet</h1>
+            <p className="text-muted-foreground text-sm sm:text-base">You must connect a wallet to access The Seal</p>
           </div>
         </div>
       </Layout>
@@ -48,10 +48,10 @@ export default function Mint() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-16">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-12">
-          <h1 className="font-display text-4xl tracking-wider text-primary mb-4">THE SEAL</h1>
-          <p className="font-body text-muted-foreground">Mint your proof of ritual completion</p>
+      <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-8 sm:mb-12">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE SEAL</h1>
+          <p className="font-body text-sm sm:text-base text-muted-foreground">Mint your proof of ritual completion</p>
         </motion.div>
 
         <AnimatePresence mode="wait">
@@ -62,29 +62,29 @@ export default function Mint() {
               animate={{ opacity: 1, scale: 1 }}
               className="max-w-lg mx-auto text-center"
             >
-              <div className="scroll-card p-12 animate-glow-pulse">
+              <div className="scroll-card p-6 sm:p-8 md:p-12 animate-glow-pulse">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', delay: 0.2 }}
                 >
-                  <span className="text-7xl mb-6 block">🎉</span>
+                  <span className="text-5xl sm:text-6xl md:text-7xl mb-4 sm:mb-6 block">🎉</span>
                 </motion.div>
-                <h2 className="font-display text-2xl tracking-wider mb-4 text-primary">NFT Minted!</h2>
-                <p className="text-muted-foreground mb-6">Your Ritual NFT has been sealed on {chain?.name}</p>
+                <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4 text-primary">NFT Minted!</h2>
+                <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">Your Ritual NFT has been sealed on {chain?.name}</p>
                 
                 {txHash && (
-                  <div className="bg-muted/30 p-4 mb-6 border border-border/50">
+                  <div className="bg-muted/30 p-3 sm:p-4 mb-4 sm:mb-6 border border-border/50">
                     <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
-                    <p className="font-mono text-xs truncate">{txHash}</p>
+                    <p className="font-mono text-[10px] sm:text-xs truncate">{txHash}</p>
                   </div>
                 )}
 
-                <div className="flex flex-col gap-3">
-                  <Button asChild className="font-display tracking-wider">
+                <div className="flex flex-col gap-2 sm:gap-3">
+                  <Button asChild className="font-display tracking-wider w-full">
                     <Link to="/burn">Proceed to The Release</Link>
                   </Button>
-                  <Button asChild variant="outline">
+                  <Button asChild variant="outline" className="w-full">
                     <Link to="/profile">View Profile</Link>
                   </Button>
                 </div>
@@ -98,52 +98,52 @@ export default function Mint() {
               className="max-w-2xl mx-auto"
             >
               {/* NFT Preview */}
-              <div className="scroll-card p-8 mb-8">
-                <div className="grid md:grid-cols-2 gap-8">
+              <div className="scroll-card p-4 sm:p-6 md:p-8 mb-6 sm:mb-8">
+                <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
                   <div className="aspect-square bg-muted/30 border border-border/50 flex items-center justify-center relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10" />
                     <div className="text-center z-10">
-                      <span className="text-6xl block mb-4">📜</span>
-                      <p className="font-display text-sm tracking-wider text-primary">RITUAL PROOF</p>
-                      <p className="font-script text-xs italic text-muted-foreground mt-1">#{Date.now().toString().slice(-6)}</p>
+                      <span className="text-4xl sm:text-5xl md:text-6xl block mb-3 sm:mb-4">📜</span>
+                      <p className="font-display text-xs sm:text-sm tracking-wider text-primary">RITUAL PROOF</p>
+                      <p className="font-script text-[10px] sm:text-xs italic text-muted-foreground mt-1">#{Date.now().toString().slice(-6)}</p>
                     </div>
                     {isOG && (
-                      <div className="absolute top-4 right-4 bg-primary/20 border border-primary px-2 py-1">
-                        <span className="font-display text-xs text-primary tracking-wider">OG</span>
+                      <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-primary/20 border border-primary px-1.5 sm:px-2 py-0.5 sm:py-1">
+                        <span className="font-display text-[10px] sm:text-xs text-primary tracking-wider">OG</span>
                       </div>
                     )}
                   </div>
 
                   <div className="flex flex-col justify-center">
-                    <h3 className="font-display text-xl tracking-wider mb-4">Ritual Completion NFT</h3>
+                    <h3 className="font-display text-lg sm:text-xl tracking-wider mb-3 sm:mb-4">Ritual Completion NFT</h3>
                     
-                    <div className="space-y-3 mb-6">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Check className="w-4 h-4 text-ritual-complete" />
+                    <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm">
+                        <Check className="w-3 h-3 sm:w-4 sm:h-4 text-ritual-complete flex-shrink-0" />
                         <span>3-Day Ritual Completed</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Check className="w-4 h-4 text-ritual-complete" />
+                      <div className="flex items-center gap-2 text-xs sm:text-sm">
+                        <Check className="w-3 h-3 sm:w-4 sm:h-4 text-ritual-complete flex-shrink-0" />
                         <span>Signature Verified On-Chain</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Check className="w-4 h-4 text-ritual-complete" />
+                      <div className="flex items-center gap-2 text-xs sm:text-sm">
+                        <Check className="w-3 h-3 sm:w-4 sm:h-4 text-ritual-complete flex-shrink-0" />
                         <span>Burnable for $RITUAL Rewards</span>
                       </div>
                       {isOG && (
-                        <div className="flex items-center gap-2 text-sm text-primary">
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-primary">
                           <span>⭐</span>
                           <span>OG Status - 2x Rewards</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="bg-muted/30 p-4 border border-border/50 mb-6">
-                      <div className="flex justify-between text-sm mb-2">
+                    <div className="bg-muted/30 p-3 sm:p-4 border border-border/50 mb-4 sm:mb-6">
+                      <div className="flex justify-between text-xs sm:text-sm mb-2">
                         <span className="text-muted-foreground">Chain</span>
                         <span>{chain?.icon} {chain?.name}</span>
                       </div>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between text-xs sm:text-sm">
                         <span className="text-muted-foreground">Est. Gas</span>
                         <span>~0.001 {chain?.symbol}</span>
                       </div>
@@ -169,7 +169,7 @@ export default function Mint() {
               </div>
 
               {/* Eligibility Info */}
-              <div className="text-center text-sm text-muted-foreground">
+              <div className="text-center text-xs sm:text-sm text-muted-foreground">
                 <p className="font-script italic">
                   "The seal binds the oath. Once minted, the proof is eternal."
                 </p>
@@ -180,14 +180,14 @@ export default function Mint() {
               key="not-eligible"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="max-w-md mx-auto text-center scroll-card p-12"
+              className="max-w-md mx-auto text-center scroll-card p-6 sm:p-8 md:p-12"
             >
-              <span className="text-6xl mb-6 block opacity-50">📜</span>
-              <h2 className="font-display text-2xl tracking-wider mb-4">Not Yet Eligible</h2>
-              <p className="text-muted-foreground mb-6">
+              <span className="text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 block opacity-50">📜</span>
+              <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">Not Yet Eligible</h2>
+              <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                 Complete the 3-day ritual to unlock the ability to mint your NFT.
               </p>
-              <Button asChild variant="outline" className="font-display tracking-wider">
+              <Button asChild variant="outline" className="font-display tracking-wider w-full sm:w-auto">
                 <Link to="/ritual">Enter The Chamber</Link>
               </Button>
             </motion.div>

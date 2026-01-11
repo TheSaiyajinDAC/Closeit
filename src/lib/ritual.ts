@@ -70,6 +70,27 @@ export const hasWindowExpired = (lastSignedAt: string): boolean => {
   return now - lastSigned >= RITUAL_WINDOW_MS;
 };
 
+// Check if enough time has passed to sign the next day (24 hours)
+export const canSignNextDay = (lastSignedAt: string): boolean => {
+  const lastSigned = new Date(lastSignedAt).getTime();
+  const now = Date.now();
+  // Must wait at least 24 hours before signing next day
+  return now - lastSigned >= RITUAL_WINDOW_MS;
+};
+
+// Get time until next day can be signed
+export const getTimeUntilNextSign = (lastSignedAt: string): { hours: number; minutes: number; seconds: number } => {
+  const lastSigned = new Date(lastSignedAt).getTime();
+  const nextSignTime = lastSigned + RITUAL_WINDOW_MS;
+  const remaining = Math.max(0, nextSignTime - Date.now());
+  
+  const hours = Math.floor(remaining / (1000 * 60 * 60));
+  const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+  
+  return { hours, minutes, seconds };
+};
+
 // Calculate time remaining in current window
 export const getTimeRemaining = (lastSignedAt: string): { hours: number; minutes: number; seconds: number } => {
   const lastSigned = new Date(lastSignedAt).getTime();

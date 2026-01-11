@@ -7,6 +7,8 @@ import {
   markAttemptFailed,
   hasWindowExpired,
   getTimeRemaining,
+  getTimeUntilNextSign,
+  canSignNextDay,
   generateRitualMessage,
   canMintNFT,
 } from '@/lib/ritual';
@@ -16,6 +18,8 @@ const PROFILE_STORAGE_KEY = 'primum_tempus_profile';
 export function useRitual(walletAddress: string | null) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [timeRemaining, setTimeRemaining] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  const [timeUntilNextSign, setTimeUntilNextSign] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  const [canSignToday, setCanSignToday] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Load profile from localStorage
@@ -61,30 +65,45 @@ export function useRitual(walletAddress: string | null) {
     setIsLoading(false);
   }, [walletAddress]);
 
-  // Update countdown timer
+  // Update countdown timer and check if can sign next day
   useEffect(() => {
-    if (!profile?.currentAttempt?.status) return;
+    if (!profile?.currentAttempt?.status) {
+      setCanSignToday(true); // Day 1 can always be signed
+      return;
+    }
     if (profile.currentAttempt.status !== 'in_progress') return;
 
     const lastCompletedDay = profile.currentAttempt.days
       .filter(d => d.status === 'complete')
       .sort((a, b) => b.day - a.day)[0];
 
-    if (!lastCompletedDay?.signedAt) return;
+    // If no day completed yet (Day 1), allow signing
+    if (!lastCompletedDay?.signedAt) {
+      setCanSignToday(true);
+      return;
+    }
 
     const interval = setInterval(() => {
       const remaining = getTimeRemaining(lastCompletedDay.signedAt!);
+      const untilNext = getTimeUntilNextSign(lastCompletedDay.signedAt!);
+      const canSign = canSignNextDay(lastCompletedDay.signedAt!);
+      
       setTimeRemaining(remaining);
+      setTimeUntilNextSign(untilNext);
+      setCanSignToday(canSign);
 
-      // Check if window expired
+      // Check if window expired (48 hours total - they have a 24hr window after the 24hr wait)
       if (remaining.hours === 0 && remaining.minutes === 0 && remaining.seconds === 0) {
         if (hasWindowExpired(lastCompletedDay.signedAt!) && profile.currentAttempt!.currentDay < 4) {
-          // Mark as failed
-          const failedAttempt = markAttemptFailed(profile.currentAttempt!);
-          updateProfile({
-            currentAttempt: undefined,
-            attempts: [...profile.attempts, failedAttempt],
-          });
+          // Give them another 24 hours to sign, then fail
+          const doubleWindowExpired = Date.now() - new Date(lastCompletedDay.signedAt!).getTime() >= 48 * 60 * 60 * 1000;
+          if (doubleWindowExpired) {
+            const failedAttempt = markAttemptFailed(profile.currentAttempt!);
+            updateProfile({
+              currentAttempt: undefined,
+              attempts: [...profile.attempts, failedAttempt],
+            });
+          }
         }
       }
     }, 1000);
@@ -136,6 +155,14 @@ export function useRitual(walletAddress: string | null) {
     
     if (!dayData || dayData.status !== 'pending') {
       return { success: false, error: 'Day not available for signing' };
+    }
+
+    // Check if 24 hours have passed since last signing (except for Day 1)
+    if (currentDay > 1) {
+      const previousDay = attempt.days.find(d => d.day === currentDay - 1);
+      if (previousDay?.signedAt && !canSignNextDay(previousDay.signedAt)) {
+        return { success: false, error: 'Must wait 24 hours between signings' };
+      }
     }
 
     // Generate and sign the ritual message
@@ -226,6 +253,8 @@ export function useRitual(walletAddress: string | null) {
     profile,
     isLoading,
     timeRemaining,
+    timeUntilNextSign,
+    canSignToday,
     startRitual,
     signRitualDay,
     mintNFT,

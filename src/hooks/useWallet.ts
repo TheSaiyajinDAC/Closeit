@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Chain, getChainById } from '@/lib/chains';
+import { useAccount, useConnect, useDisconnect, useSwitchChain, useSignMessage, useChainId } from 'wagmi';
+import { Chain, getChainById, SUPPORTED_CHAINS } from '@/lib/chains';
 
 interface WalletState {
   isConnected: boolean;
@@ -13,6 +14,13 @@ interface WalletState {
 const WALLET_STORAGE_KEY = 'primum_tempus_wallet';
 
 export function useWallet() {
+  const { address, isConnected: wagmiConnected, chainId: wagmiChainId } = useAccount();
+  const { connect: wagmiConnect, connectors, isPending: isConnecting, error: connectError } = useConnect();
+  const { disconnect: wagmiDisconnect } = useDisconnect();
+  const { switchChain: wagmiSwitchChain } = useSwitchChain();
+  const { signMessageAsync } = useSignMessage();
+  const chainId = useChainId();
+
   const [state, setState] = useState<WalletState>({
     isConnected: false,
     address: null,
@@ -22,73 +30,95 @@ export function useWallet() {
     error: null,
   });
 
+  // Sync wagmi state with local state
+  useEffect(() => {
+    if (wagmiConnected && address) {
+      const chainIdStr = wagmiChainId?.toString() || chainId.toString();
+      const chain = getChainById(chainIdStr);
+      
+      setState({
+        isConnected: true,
+        address,
+        chainId: chainIdStr,
+        chain: chain || null,
+        isConnecting: false,
+        error: null,
+      });
+
+      // Persist to localStorage
+      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify({ address, chainId: chainIdStr }));
+    } else {
+      setState(prev => ({
+        ...prev,
+        isConnected: false,
+        address: null,
+        chainId: null,
+        chain: null,
+      }));
+    }
+  }, [wagmiConnected, address, wagmiChainId, chainId]);
+
+  // Update connecting state
+  useEffect(() => {
+    setState(prev => ({ ...prev, isConnecting }));
+  }, [isConnecting]);
+
+  // Update error state
+  useEffect(() => {
+    if (connectError) {
+      setState(prev => ({ ...prev, error: connectError.message }));
+    }
+  }, [connectError]);
+
   // Load wallet state from localStorage on mount
   useEffect(() => {
     const stored = localStorage.getItem(WALLET_STORAGE_KEY);
-    if (stored) {
+    if (stored && !wagmiConnected) {
       try {
         const parsed = JSON.parse(stored);
-        const chain = parsed.chainId ? getChainById(parsed.chainId) : null;
-        setState({
-          isConnected: true,
-          address: parsed.address,
-          chainId: parsed.chainId,
-          chain,
-          isConnecting: false,
-          error: null,
-        });
+        const chain = getChainById(parsed.chainId);
+        // Don't auto-connect, just remember the preference
       } catch (e) {
         localStorage.removeItem(WALLET_STORAGE_KEY);
       }
     }
   }, []);
 
-  // Persist wallet state
-  const persistWallet = useCallback((address: string, chainId: string) => {
-    localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify({ address, chainId }));
-  }, []);
-
-  // Connect wallet (mock for now - will be replaced with actual wallet integration)
-  const connect = useCallback(async (chainId: string) => {
+  // Connect wallet
+  const connect = useCallback(async (targetChainId: string) => {
     setState(prev => ({ ...prev, isConnecting: true, error: null }));
     
     try {
-      // Check if MetaMask is available
-      if (typeof window !== 'undefined' && (window as any).ethereum) {
-        const ethereum = (window as any).ethereum;
-        
-        // Request account access
-        const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
-        const address = accounts[0];
-        
-        if (address) {
-          const chain = getChainById(chainId);
-          persistWallet(address, chainId);
-          setState({
-            isConnected: true,
-            address,
-            chainId,
-            chain: chain || null,
-            isConnecting: false,
-            error: null,
-          });
-          return true;
-        }
+      // Find a suitable connector
+      // Prefer injected (MetaMask, etc.) on desktop, WalletConnect on mobile
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      
+      let connector;
+      if (isMobile) {
+        // On mobile, prefer WalletConnect
+        connector = connectors.find(c => c.id === 'walletConnect') || 
+                   connectors.find(c => c.id === 'injected') ||
+                   connectors[0];
       } else {
-        // Fallback: create a mock address for demo purposes
-        const mockAddress = `0x${Array(40).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('')}`;
-        const chain = getChainById(chainId);
-        persistWallet(mockAddress, chainId);
-        setState({
-          isConnected: true,
-          address: mockAddress,
-          chainId,
-          chain: chain || null,
-          isConnecting: false,
-          error: null,
-        });
-        return true;
+        // On desktop, prefer injected (MetaMask)
+        connector = connectors.find(c => c.id === 'injected' || c.id === 'metaMask') ||
+                   connectors.find(c => c.id === 'walletConnect') ||
+                   connectors[0];
       }
+
+      if (!connector) {
+        throw new Error('No wallet connector available');
+      }
+
+      // Convert chain ID to number
+      const chainIdNum = parseInt(targetChainId, 10);
+      
+      wagmiConnect({ 
+        connector,
+        chainId: chainIdNum,
+      });
+
+      return true;
     } catch (error: any) {
       setState(prev => ({
         ...prev,
@@ -97,13 +127,12 @@ export function useWallet() {
       }));
       return false;
     }
-    
-    return false;
-  }, [persistWallet]);
+  }, [wagmiConnect, connectors]);
 
   // Disconnect wallet
   const disconnect = useCallback(() => {
     localStorage.removeItem(WALLET_STORAGE_KEY);
+    wagmiDisconnect();
     setState({
       isConnected: false,
       address: null,
@@ -112,43 +141,34 @@ export function useWallet() {
       isConnecting: false,
       error: null,
     });
-  }, []);
+  }, [wagmiDisconnect]);
 
   // Switch chain
-  const switchChain = useCallback(async (chainId: string) => {
+  const switchChain = useCallback(async (targetChainId: string) => {
     if (!state.address) return false;
     
-    const chain = getChainById(chainId);
-    if (chain) {
-      persistWallet(state.address, chainId);
-      setState(prev => ({ ...prev, chainId, chain }));
+    try {
+      const chainIdNum = parseInt(targetChainId, 10);
+      await wagmiSwitchChain({ chainId: chainIdNum });
       return true;
+    } catch (error) {
+      console.error('Failed to switch chain:', error);
+      return false;
     }
-    return false;
-  }, [state.address, persistWallet]);
+  }, [state.address, wagmiSwitchChain]);
 
   // Sign message
   const signMessage = useCallback(async (message: string): Promise<string | null> => {
     if (!state.address) return null;
     
     try {
-      if (typeof window !== 'undefined' && (window as any).ethereum) {
-        const ethereum = (window as any).ethereum;
-        const signature = await ethereum.request({
-          method: 'personal_sign',
-          params: [message, state.address],
-        });
-        return signature;
-      } else {
-        // Mock signature for demo
-        const mockSignature = `0x${Array(130).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('')}`;
-        return mockSignature;
-      }
+      const signature = await signMessageAsync({ message });
+      return signature;
     } catch (error) {
       console.error('Failed to sign message:', error);
       return null;
     }
-  }, [state.address]);
+  }, [state.address, signMessageAsync]);
 
   // Format address for display
   const formatAddress = useCallback((addr?: string | null) => {
@@ -164,5 +184,6 @@ export function useWallet() {
     switchChain,
     signMessage,
     formatAddress,
+    connectors, // Expose connectors for UI
   };
 }

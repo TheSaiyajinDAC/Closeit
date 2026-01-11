@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { Confetti } from '@/components/animations';
@@ -6,33 +6,100 @@ import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { useReferral } from '@/hooks/useReferral';
 import { useAchievements } from '@/hooks/useAchievements';
+import { useMintRitualNFT } from '@/lib/blockchain';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { Check, Loader2 } from 'lucide-react';
 import { triggerFeedback } from '@/lib/feedback';
+import { useToast } from '@/hooks/use-toast';
+import { generateUUID } from '@/lib/utils';
+
+const USE_BLOCKCHAIN = import.meta.env.VITE_USE_BLOCKCHAIN === 'true';
 
 export default function Mint() {
-  const { isConnected, address, chain } = useWallet();
-  const { profile, canMint, mintNFT } = useRitual(address);
+  const { isConnected, address, chain, chainId } = useWallet();
+  const { profile, canMint, mintNFT, updateProfile } = useRitual(address, chainId || undefined);
   const { referralCount } = useReferral(address);
-  const [isMinting, setIsMinting] = useState(false);
   const [mintSuccess, setMintSuccess] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const [mintedTokenId, setMintedTokenId] = useState<string | null>(null);
 
   // Enable achievement notifications
   useAchievements({ profile, referralCount, enabled: isConnected });
 
-  const handleMint = async () => {
-    setIsMinting(true);
-    // Simulate transaction delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const result = await mintNFT();
-    if (result.success) {
-      setTxHash(`0x${Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('')}`);
+  // Get completed attempt for blockchain minting
+  const completedAttempt = profile?.currentAttempt?.status === 'completed' 
+    ? profile.currentAttempt 
+    : profile?.attempts.find(a => a.status === 'completed' && !a.nftMinted);
+  
+  const ritualId = completedAttempt?.ritualId || completedAttempt?.id;
+
+  // Use blockchain hook if ritual has on-chain ID
+  const { mintNFT: mintNFTOnChain, hash, isPending, isSuccess, error: mintError, tokenId } = useMintRitualNFT(
+    chainId || '',
+    ritualId || '0'
+  );
+
+  // Watch for successful blockchain mint
+  useEffect(() => {
+    if (isSuccess && tokenId && hash) {
+      setMintedTokenId(tokenId);
+      setTxHash(hash);
       setMintSuccess(true);
       triggerFeedback('mint-success');
+      
+      // Update profile with minted NFT
+      if (profile && completedAttempt && updateProfile) {
+        const newNFT = {
+          id: generateUUID(),
+          type: 'ritual' as const,
+          tokenId,
+          chainId: chainId || profile.chainId,
+          mintedAt: new Date().toISOString(),
+          isOG: profile.role === 'og',
+          txHash: hash,
+        };
+        
+        const updatedAttempt = {
+          ...completedAttempt,
+          nftMinted: true,
+        };
+        
+        const updatedAttempts = profile.attempts.map(a => 
+          a.id === completedAttempt.id ? updatedAttempt : a
+        );
+        
+        updateProfile({
+          currentAttempt: profile.currentAttempt?.id === completedAttempt.id ? undefined : profile.currentAttempt,
+          attempts: updatedAttempts,
+          nfts: [...(profile.nfts || []), newNFT],
+        });
+      }
     }
-    setIsMinting(false);
+    if (mintError) {
+      toast({
+        title: 'Mint Failed',
+        description: mintError,
+        variant: 'destructive',
+      });
+    }
+  }, [isSuccess, tokenId, hash, mintError, profile, completedAttempt, chainId, updateProfile]);
+
+  const handleMint = async () => {
+    if (!completedAttempt) return;
+    
+    // If ritual has on-chain ID, use blockchain
+    if (USE_BLOCKCHAIN && ritualId && chainId) {
+      await mintNFTOnChain();
+    } else {
+      // Fallback to local mint
+      const result = await mintNFT();
+      if (result.success) {
+        setTxHash(result.txHash || null);
+        setMintSuccess(true);
+        triggerFeedback('mint-success');
+      }
+    }
   };
 
   if (!isConnected) {
@@ -48,10 +115,6 @@ export default function Mint() {
       </Layout>
     );
   }
-
-  const completedAttempt = profile?.currentAttempt?.status === 'completed' 
-    ? profile.currentAttempt 
-    : profile?.attempts.find(a => a.status === 'completed' && !a.nftMinted);
 
   const isOG = profile?.role === 'og' || (profile?.attempts.filter(a => a.status === 'completed').length || 0) < 100;
 
@@ -87,6 +150,13 @@ export default function Mint() {
                   <div className="bg-muted/30 p-3 sm:p-4 mb-4 sm:mb-6 border border-border/50">
                     <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
                     <p className="font-mono text-[10px] sm:text-xs truncate">{txHash}</p>
+                  </div>
+                )}
+                
+                {mintedTokenId && (
+                  <div className="bg-muted/30 p-3 sm:p-4 mb-4 sm:mb-6 border border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1">Token ID</p>
+                    <p className="font-mono text-[10px] sm:text-xs">{mintedTokenId}</p>
                   </div>
                 )}
 
@@ -161,11 +231,11 @@ export default function Mint() {
 
                     <Button 
                       onClick={handleMint} 
-                      disabled={isMinting}
+                      disabled={isPending}
                       size="lg" 
                       className="font-display tracking-wider w-full"
                     >
-                      {isMinting ? (
+                      {isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin mr-2" />
                           Minting...

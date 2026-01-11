@@ -31,7 +31,9 @@ export interface UserProfile {
   attempts: RitualAttempt[];
   nfts: UserNFT[];
   totalRewardsClaimed: number;
+  totalCheckIns: number; // Total number of ritual days signed
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface UserNFT {

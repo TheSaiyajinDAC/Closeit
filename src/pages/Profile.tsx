@@ -92,9 +92,10 @@ export default function Profile() {
           </div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-4 mb-6 sm:mb-8">
             {[
               { label: 'Ritual Attempts', value: profile?.attempts.length || 0, icon: '🕯️' },
+              { label: 'Check-Ins', value: profile?.totalCheckIns || 0, icon: '✅' },
               { label: 'NFTs Earned', value: profile?.nfts.length || 0, icon: '📜' },
               { label: 'Referrals', value: referralCount, icon: '👥' },
               { label: 'Total Earned', value: `${(profile?.totalRewardsClaimed || 0) + totalEarnings}`, icon: '💰' },

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { useReferral } from '@/hooks/useReferral';
 import { useAchievements } from '@/hooks/useAchievements';
+import { useBurnRitualNFT } from '@/lib/blockchain';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,10 +13,14 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, Flame, Loader2, Star } from 'lucide-react';
 import { Confetti } from '@/components/animations';
 import { RoleBadge } from '@/components/ritual';
+import { useToast } from '@/hooks/use-toast';
+
+const USE_BLOCKCHAIN = import.meta.env.VITE_USE_BLOCKCHAIN === 'true';
 
 export default function Burn() {
-  const { isConnected, address, chain } = useWallet();
-  const { profile, burnNFTAndClaim } = useRitual(address);
+  const { toast } = useToast();
+  const { isConnected, address, chain, chainId } = useWallet();
+  const { profile, burnNFTAndClaim, updateProfile } = useRitual(address, chainId || undefined);
   const { referralCount } = useReferral(address);
   const { t } = useI18n();
   const [selectedNFT, setSelectedNFT] = useState<string | null>(null);
@@ -23,6 +28,7 @@ export default function Burn() {
   const [step, setStep] = useState<'select' | 'confirm' | 'burning' | 'success'>('select');
   const [rewardAmount, setRewardAmount] = useState(0);
   const [upgradedToOG, setUpgradedToOG] = useState(false);
+  const [burnTxHash, setBurnTxHash] = useState<string | null>(null);
 
   // Enable achievement notifications
   useAchievements({ profile, referralCount, enabled: isConnected });
@@ -31,15 +37,73 @@ export default function Burn() {
   const selectedNFTData = burnableNFTs.find(n => n.id === selectedNFT);
   const expectedReward = selectedNFTData?.isOG ? 1000 : 500;
 
+  // Use blockchain hook for burning
+  const { burnNFT: burnNFTOnChain, hash, isPending, isSuccess, error: burnError } = useBurnRitualNFT(
+    chainId || '',
+    selectedNFTData?.tokenId || '0'
+  );
+
+  // Watch for successful burn
+  useEffect(() => {
+    if (isSuccess && hash && selectedNFT) {
+      setBurnTxHash(hash);
+      setStep('success');
+      
+      // Update profile with burn result
+      if (profile && selectedNFTData && updateProfile) {
+        const rewardAmount = selectedNFTData.isOG ? 1000 : 500;
+        const shouldUpgradeToOG = profile.role === 'visitor' || profile.role === 'participant';
+        
+        updateProfile({
+          nfts: profile.nfts.map(n => 
+            n.id === selectedNFT 
+              ? { ...n, burnedAt: new Date().toISOString(), burnTxHash: hash }
+              : n
+          ),
+          totalRewardsClaimed: profile.totalRewardsClaimed + rewardAmount,
+          role: shouldUpgradeToOG ? 'og' : profile.role,
+        });
+        
+        setRewardAmount(rewardAmount);
+        setUpgradedToOG(shouldUpgradeToOG);
+      }
+
+      toast({
+        title: t('burn.success'),
+        description: `You received ${expectedReward} $RITUAL`,
+      });
+    }
+    if (burnError) {
+      toast({
+        title: t('common.error'),
+        description: burnError,
+        variant: 'destructive',
+      });
+      setStep('confirm');
+    }
+  }, [isSuccess, hash, burnError, selectedNFT, profile, selectedNFTData, updateProfile, expectedReward, toast, t]);
+
   const handleBurn = async () => {
     if (!selectedNFT || confirmText !== 'RELEASE') return;
+    if (!selectedNFTData) return;
+    
     setStep('burning');
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    const result = await burnNFTAndClaim(selectedNFT);
-    if (result.success) {
-      setRewardAmount(result.rewardAmount || 0);
-      setUpgradedToOG(result.upgradedToOG || false);
-      setStep('success');
+    
+    // If using blockchain, burn on-chain
+    if (USE_BLOCKCHAIN && chainId && selectedNFTData.tokenId) {
+      await burnNFTOnChain();
+    } else {
+      // Fallback to local burn
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      const result = await burnNFTAndClaim(selectedNFT);
+      if (result.success) {
+        setRewardAmount(result.rewardAmount || 0);
+        setUpgradedToOG(result.upgradedToOG || false);
+        setBurnTxHash(result.txHash || null);
+        setStep('success');
+      } else {
+        setStep('confirm');
+      }
     }
   };
 
@@ -132,6 +196,13 @@ export default function Burn() {
                     <p className="text-3xl sm:text-4xl font-display text-primary">{rewardAmount.toLocaleString()}</p>
                     <p className="text-xs sm:text-sm text-primary">$RITUAL</p>
                   </div>
+                  
+                  {burnTxHash && (
+                    <div className="bg-muted/30 p-3 sm:p-4 mb-4 sm:mb-6 border border-border/50">
+                      <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+                      <p className="font-mono text-[10px] sm:text-xs truncate">{burnTxHash}</p>
+                    </div>
+                  )}
 
                   <Button asChild className="font-display tracking-wider w-full sm:w-auto">
                     <Link to="/profile">{t('nav.profile')}</Link>
@@ -153,7 +224,13 @@ export default function Burn() {
                 <Flame className="w-16 h-16 sm:w-20 sm:h-20 mx-auto text-destructive mb-4 sm:mb-6" />
               </motion.div>
               <h2 className="font-display text-lg sm:text-xl tracking-wider mb-3 sm:mb-4">Releasing...</h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">The flames consume the seal...</p>
+              <p className="text-muted-foreground text-xs sm:text-sm mb-4">The flames consume the seal...</p>
+              {hash && (
+                <div className="bg-muted/30 p-3 border border-border/50">
+                  <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+                  <p className="font-mono text-[10px] truncate">{hash}</p>
+                </div>
+              )}
             </motion.div>
           ) : step === 'confirm' && selectedNFTData ? (
             <motion.div
@@ -223,11 +300,20 @@ export default function Burn() {
                   <Button 
                     variant="destructive"
                     onClick={handleBurn}
-                    disabled={confirmText !== 'RELEASE'}
+                    disabled={confirmText !== 'RELEASE' || isPending}
                     className="flex-1 font-display tracking-wider"
                   >
-                    <Flame className="w-4 h-4 mr-2" />
-                    {t('burn.burn_nft')}
+                    {isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Burning...
+                      </>
+                    ) : (
+                      <>
+                        <Flame className="w-4 h-4 mr-2" />
+                        {t('burn.burn_nft')}
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>

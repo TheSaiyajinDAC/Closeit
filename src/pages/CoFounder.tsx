@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { useWallet } from '@/hooks/useWallet';
+import { useRitual } from '@/hooks/useRitual';
+import { useMintCoFounderNFT } from '@/lib/blockchain';
 import { Button } from '@/components/ui/button';
 import { ChainGrid } from '@/components/ritual';
 import { SUPPORTED_CHAINS, getActiveChains } from '@/lib/chains';
 import { Check, Crown, Loader2, Shield, Sparkles, Vote } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { generateUUID } from '@/lib/utils';
 
 const TIERS = [
   {
@@ -38,20 +42,76 @@ const TIERS = [
   },
 ];
 
+const TIER_MAP: Record<string, number> = {
+  silver: 0,
+  gold: 1,
+  platinum: 2,
+};
+
 export default function CoFounder() {
-  const { isConnected, chain, connect } = useWallet();
+  const { toast } = useToast();
+  const { isConnected, address, chain, connect, chainId } = useWallet();
+  const { profile, updateProfile } = useRitual(address, chainId || undefined);
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [selectedChain, setSelectedChain] = useState<string | null>(null);
   const [step, setStep] = useState<'browse' | 'chain' | 'confirm' | 'minting' | 'success'>('browse');
-  const [isMinting, setIsMinting] = useState(false);
+  const [mintedTokenId, setMintedTokenId] = useState<string | null>(null);
 
   const tierData = TIERS.find(t => t.id === selectedTier);
   const activeChains = getActiveChains();
+  const tierNumber = selectedTier ? TIER_MAP[selectedTier] : 0;
+  const price = tierData?.price.toString() || '0';
+
+  // Use blockchain hook for minting
+  const { mintNFT, hash, isPending, isSuccess, error: mintError, tokenId } = useMintCoFounderNFT(
+    chainId || '',
+    tierNumber,
+    price
+  );
+
+  // Watch for successful mint
+  useEffect(() => {
+    if (isSuccess && tokenId) {
+      setMintedTokenId(tokenId);
+      setStep('success');
+      
+      // Update profile with new co-founder NFT
+      if (profile && address && chainId && updateProfile) {
+        const newNFT = {
+          id: generateUUID(),
+          type: 'cofounder' as const,
+          tokenId,
+          chainId,
+          mintedAt: new Date().toISOString(),
+          isOG: true,
+          txHash: hash || undefined,
+        };
+        updateProfile({
+          nfts: [...(profile.nfts || []), newNFT],
+          role: 'cofounder',
+        });
+      }
+
+      toast({
+        title: 'Co-Founder NFT Minted!',
+        description: `Your ${tierData?.name} ticket has been minted successfully.`,
+      });
+    }
+    if (mintError) {
+      toast({
+        title: 'Mint Failed',
+        description: mintError,
+        variant: 'destructive',
+      });
+      setStep('confirm');
+    }
+  }, [isSuccess, tokenId, mintError, hash, profile, address, chainId, tierData, updateProfile, toast]);
 
   const handleMint = async () => {
+    if (!chainId || !selectedTier || !tierData) return;
+    
     setStep('minting');
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    setStep('success');
+    await mintNFT();
   };
 
   const totalRemaining = TIERS.reduce((sum, t) => sum + t.remaining, 0);
@@ -107,6 +167,18 @@ export default function CoFounder() {
                 <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
                   Your {tierData?.name} ticket has been minted. You now have governance access.
                 </p>
+                {hash && (
+                  <div className="bg-muted/30 p-3 mb-4 border border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+                    <p className="font-mono text-[10px] truncate">{hash}</p>
+                  </div>
+                )}
+                {mintedTokenId && (
+                  <div className="bg-muted/30 p-3 mb-4 border border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1">Token ID</p>
+                    <p className="font-mono text-[10px]">{mintedTokenId}</p>
+                  </div>
+                )}
                 <Button onClick={() => setStep('browse')} className="font-display tracking-wider w-full sm:w-auto">
                   View Benefits
                 </Button>
@@ -121,7 +193,13 @@ export default function CoFounder() {
             >
               <Loader2 className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-primary animate-spin mb-4 sm:mb-6" />
               <h2 className="font-display text-lg sm:text-xl tracking-wider mb-3 sm:mb-4">Minting Your Ticket...</h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">Securing your place in the founders' circle</p>
+              <p className="text-muted-foreground text-xs sm:text-sm mb-4">Securing your place in the founders' circle</p>
+              {hash && (
+                <div className="bg-muted/30 p-3 border border-border/50">
+                  <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+                  <p className="font-mono text-[10px] truncate">{hash}</p>
+                </div>
+              )}
             </motion.div>
           ) : step === 'confirm' && tierData ? (
             <motion.div
@@ -155,8 +233,19 @@ export default function CoFounder() {
                   <Button variant="outline" onClick={() => setStep('chain')} className="flex-1">
                     Back
                   </Button>
-                  <Button onClick={handleMint} className="flex-1 font-display tracking-wider">
-                    Confirm Mint
+                  <Button 
+                    onClick={handleMint} 
+                    disabled={isPending}
+                    className="flex-1 font-display tracking-wider"
+                  >
+                    {isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Minting...
+                      </>
+                    ) : (
+                      'Confirm Mint'
+                    )}
                   </Button>
                 </div>
               </div>

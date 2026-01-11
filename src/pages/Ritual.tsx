@@ -16,8 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 export default function Ritual() {
   const { t } = useI18n();
   const { toast } = useToast();
-  const { isConnected, address, signMessage } = useWallet();
-  const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint, isLoading } = useRitual(address);
+  const { isConnected, address, signMessage, chainId } = useWallet();
+  const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint, isLoading } = useRitual(address, chainId || undefined);
   const { referralCount } = useReferral(address);
   const [showDoorClose, setShowDoorClose] = useState(false);
   const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export default function Ritual() {
     if (isStarting || isLoading) return;
     
     setIsStarting(true);
-    const result = startRitual();
+    const result = await startRitual();
     
     if (result.success) {
       triggerFeedback('ritual-start');

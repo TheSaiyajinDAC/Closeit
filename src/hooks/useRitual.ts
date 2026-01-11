@@ -13,17 +13,29 @@ import {
   canMintNFT,
 } from '@/lib/ritual';
 import { generateUUID } from '@/lib/utils';
+import { 
+  fetchUserProfile, 
+  saveUserProfile, 
+  createRitualAttempt as createRitualAttemptAPI,
+  updateRitualDaySignature as updateRitualDaySignatureAPI,
+  recordNFTMint,
+  recordNFTBurn,
+  useLocalStorageFallback 
+} from '@/lib/api';
 
 const PROFILE_STORAGE_KEY = 'primum_tempus_profile';
+const USE_API = import.meta.env.VITE_USE_API === 'true';
+const USE_BLOCKCHAIN = import.meta.env.VITE_USE_BLOCKCHAIN === 'true';
 
-export function useRitual(walletAddress: string | null) {
+export function useRitual(walletAddress: string | null, chainId?: string) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [timeRemaining, setTimeRemaining] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [timeUntilNextSign, setTimeUntilNextSign] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [canSignToday, setCanSignToday] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const localStorageFallback = useLocalStorageFallback();
 
-  // Load profile from localStorage
+  // Load profile from API or localStorage
   useEffect(() => {
     if (!walletAddress) {
       setProfile(null);
@@ -31,40 +43,53 @@ export function useRitual(walletAddress: string | null) {
       return;
     }
 
-    const stored = localStorage.getItem(`${PROFILE_STORAGE_KEY}_${walletAddress}`);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        setProfile(parsed);
-      } catch (e) {
-        // Create new profile
-        const newProfile: UserProfile = {
-          walletAddress,
-          chainId: '',
-          role: 'visitor',
-          attempts: [],
-          nfts: [],
-          totalRewardsClaimed: 0,
-          createdAt: new Date().toISOString(),
-        };
-        setProfile(newProfile);
-        persistProfile(newProfile);
+    const loadProfile = async () => {
+      if (USE_API) {
+        const result = await fetchUserProfile(walletAddress);
+        if (result.success && result.profile) {
+          setProfile(result.profile);
+        } else if (result.success && !result.profile) {
+          // Create new profile
+          const newProfile: UserProfile = {
+            walletAddress,
+            chainId: chainId || '',
+            role: 'visitor',
+            attempts: [],
+            nfts: [],
+            totalRewardsClaimed: 0,
+            totalCheckIns: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          setProfile(newProfile);
+          await saveUserProfile(newProfile);
+        }
+      } else {
+        // Use localStorage fallback
+        const stored = localStorageFallback.getProfile(walletAddress);
+        if (stored) {
+          setProfile(stored);
+        } else {
+          const newProfile: UserProfile = {
+            walletAddress,
+            chainId: chainId || '',
+            role: 'visitor',
+            attempts: [],
+            nfts: [],
+            totalRewardsClaimed: 0,
+            totalCheckIns: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          setProfile(newProfile);
+          localStorageFallback.saveProfile(newProfile);
+        }
       }
-    } else {
-      const newProfile: UserProfile = {
-        walletAddress,
-        chainId: '',
-        role: 'visitor',
-        attempts: [],
-        nfts: [],
-        totalRewardsClaimed: 0,
-        createdAt: new Date().toISOString(),
-      };
-      setProfile(newProfile);
-      persistProfile(newProfile);
-    }
-    setIsLoading(false);
-  }, [walletAddress]);
+      setIsLoading(false);
+    };
+
+    loadProfile();
+  }, [walletAddress, chainId]);
 
   // Update countdown timer and check if can sign next day
   useEffect(() => {
@@ -93,10 +118,9 @@ export function useRitual(walletAddress: string | null) {
       setTimeUntilNextSign(untilNext);
       setCanSignToday(canSign);
 
-      // Check if window expired (48 hours total - they have a 24hr window after the 24hr wait)
+      // Check if window expired
       if (remaining.hours === 0 && remaining.minutes === 0 && remaining.seconds === 0) {
         if (hasWindowExpired(lastCompletedDay.signedAt!) && profile.currentAttempt!.currentDay < 4) {
-          // Give them another 24 hours to sign, then fail
           const doubleWindowExpired = Date.now() - new Date(lastCompletedDay.signedAt!).getTime() >= 48 * 60 * 60 * 1000;
           if (doubleWindowExpired) {
             const failedAttempt = markAttemptFailed(profile.currentAttempt!);
@@ -110,26 +134,31 @@ export function useRitual(walletAddress: string | null) {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [profile?.currentAttempt]);
+  }, [profile?.currentAttempt, profile?.attempts]);
 
-  const persistProfile = useCallback((updatedProfile: UserProfile) => {
-    localStorage.setItem(
-      `${PROFILE_STORAGE_KEY}_${updatedProfile.walletAddress}`,
-      JSON.stringify(updatedProfile)
-    );
+  const persistProfile = useCallback(async (updatedProfile: UserProfile) => {
+    if (USE_API) {
+      await saveUserProfile(updatedProfile);
+    } else {
+      localStorageFallback.saveProfile(updatedProfile);
+    }
   }, []);
 
   const updateProfile = useCallback((updates: Partial<UserProfile>) => {
     setProfile(prev => {
       if (!prev) return null;
-      const updated = { ...prev, ...updates };
+      const updated = { 
+        ...prev, 
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
       persistProfile(updated);
       return updated;
     });
   }, [persistProfile]);
 
   // Start a new ritual attempt
-  const startRitual = useCallback(() => {
+  const startRitual = useCallback(async () => {
     if (!profile) {
       return { success: false, error: 'Profile not loaded' };
     }
@@ -138,13 +167,32 @@ export function useRitual(walletAddress: string | null) {
     }
 
     const attempt = createRitualAttempt();
+    let ritualId: string | undefined;
+    let txHash: string | undefined;
+
+    // Note: Blockchain interactions are handled in the components using the blockchain hooks
+    // This hook only manages local state
+
+    // Save to API if enabled
+    if (USE_API) {
+      const result = await createRitualAttemptAPI(
+        profile.walletAddress,
+        chainId || profile.chainId,
+        ritualId,
+        txHash
+      );
+      if (!result.success) {
+        console.warn('Failed to save ritual attempt to API:', result.error);
+      }
+    }
+
     updateProfile({
       currentAttempt: attempt,
       role: profile.role === 'visitor' ? 'participant' : profile.role,
     });
     
-    return { success: true };
-  }, [profile, updateProfile]);
+    return { success: true, ritualId, txHash };
+  }, [profile, chainId, updateProfile]);
 
   // Sign the ritual statement for current day
   const signRitualDay = useCallback(async (
@@ -180,50 +228,121 @@ export function useRitual(walletAddress: string | null) {
       return { success: false, error: 'Failed to sign message' };
     }
 
+    let txHash: string | undefined;
+
+    // Note: Blockchain interactions for signing are handled in the Ritual component
+    // This hook only manages local state
+
     // Record the signature
     const updatedAttempt = recordDaySignature(attempt, currentDay, signature);
     
-    // Check if this was the final day
-    if (updatedAttempt.status === 'completed') {
-      // Note: OG status is now granted when burning NFT, not on completion
-      updateProfile({ currentAttempt: updatedAttempt });
-    } else {
-      updateProfile({ currentAttempt: updatedAttempt });
+    // Add txHash to the day if available
+    if (txHash) {
+      const dayIndex = updatedAttempt.days.findIndex(d => d.day === currentDay);
+      if (dayIndex !== -1) {
+        updatedAttempt.days[dayIndex].txHash = txHash;
+      }
     }
 
-    return { success: true, day: currentDay, signature };
-  }, [profile, updateProfile]);
+    // Save to API if enabled
+    if (USE_API && attempt.id) {
+      await updateRitualDaySignatureAPI(
+        profile.walletAddress,
+        attempt.id,
+        currentDay,
+        signature,
+        txHash
+      );
+    }
+    
+    // Calculate total check-ins (count all completed days across all attempts + current)
+    const allAttempts = [...profile.attempts, ...(profile.currentAttempt ? [profile.currentAttempt] : [])];
+    const totalCheckIns = allAttempts.reduce((sum, attempt) => {
+      return sum + attempt.days.filter(d => d.status === 'complete').length;
+    }, 0);
+    
+    // Add 1 for the day we just signed
+    const newTotalCheckIns = totalCheckIns + 1;
+
+    // Check if this was the final day - move to attempts array
+    if (updatedAttempt.status === 'completed') {
+      updateProfile({
+        currentAttempt: undefined,
+        attempts: [...profile.attempts, updatedAttempt], // FIX: Move completed attempt to attempts array
+        totalCheckIns: newTotalCheckIns,
+      });
+    } else {
+      updateProfile({ 
+        currentAttempt: updatedAttempt,
+        totalCheckIns: newTotalCheckIns,
+      });
+    }
+
+    return { success: true, day: currentDay, signature, txHash };
+  }, [profile, chainId, updateProfile]);
 
   // Mint the ritual NFT
   const mintNFT = useCallback(async () => {
-    if (!profile?.currentAttempt) return { success: false, error: 'No completed ritual' };
-    if (!canMintNFT(profile.currentAttempt)) {
+    if (!profile) return { success: false, error: 'No profile' };
+    
+    // Find completed attempt that hasn't been minted
+    const completedAttempt = profile.currentAttempt?.status === 'completed' 
+      ? profile.currentAttempt 
+      : profile.attempts.find(a => a.status === 'completed' && !a.nftMinted);
+    
+    if (!completedAttempt) {
+      return { success: false, error: 'No completed ritual' };
+    }
+    
+    if (!canMintNFT(completedAttempt)) {
       return { success: false, error: 'Not eligible to mint' };
     }
 
-    // Mock mint - in production this would call the smart contract
+    let tokenId: string | undefined;
+    let txHash: string | undefined;
+
+    // Note: Blockchain interactions for minting are handled in the Mint component
+    // This hook only manages local state - generate mock token ID for local storage
+    tokenId = `${Date.now()}`;
+
     const nft = {
       id: generateUUID(),
       type: 'ritual' as const,
-      tokenId: `${Date.now()}`,
-      chainId: profile.chainId,
+      tokenId: tokenId!,
+      chainId: chainId || profile.chainId,
       mintedAt: new Date().toISOString(),
       isOG: profile.role === 'og',
+      txHash,
     };
 
-    const completedAttempt = {
-      ...profile.currentAttempt,
+    const updatedAttempt = {
+      ...completedAttempt,
       nftMinted: true,
     };
 
+    // Update the attempt in the attempts array
+    const updatedAttempts = profile.attempts.map(a => 
+      a.id === completedAttempt.id ? updatedAttempt : a
+    );
+
+    // If it was in currentAttempt, remove it
+    const newCurrentAttempt = profile.currentAttempt?.id === completedAttempt.id 
+      ? undefined 
+      : profile.currentAttempt;
+
+    // Save to API if enabled
+    if (USE_API) {
+      await recordNFTMint(profile.walletAddress, nft);
+    }
+
     updateProfile({
-      currentAttempt: undefined,
-      attempts: [...profile.attempts, completedAttempt],
+      currentAttempt: newCurrentAttempt,
+      attempts: updatedAttempts,
       nfts: [...profile.nfts, nft],
     });
 
-    return { success: true, nft };
-  }, [profile, updateProfile]);
+    return { success: true, nft, txHash };
+  }, [profile, chainId, updateProfile]);
 
   // Burn NFT and claim rewards - also upgrades to OG status!
   const burnNFTAndClaim = useCallback(async (nftId: string) => {
@@ -234,24 +353,34 @@ export function useRitual(walletAddress: string | null) {
       return { success: false, error: 'Invalid NFT' };
     }
 
-    // Mock burn and claim - in production this would call the smart contract
-    const rewardAmount = nft.isOG ? 1000 : 500; // OG gets more rewards
+    let rewardAmount = nft.isOG ? 1000 : 500;
+    let burnTxHash: string | undefined;
+
+    // Note: Blockchain interactions for burning are handled in the Burn component
+    // This hook only manages local state
     
     // Upgrade to OG status when burning NFT (if not already cofounder/team)
     const shouldUpgradeToOG = profile.role === 'visitor' || profile.role === 'participant';
     
+    const updatedNft = {
+      ...nft,
+      burnedAt: new Date().toISOString(),
+      burnTxHash,
+    };
+
+    // Save to API if enabled
+    if (USE_API) {
+      await recordNFTBurn(profile.walletAddress, nftId, burnTxHash || '');
+    }
+
     updateProfile({
-      nfts: profile.nfts.map(n => 
-        n.id === nftId 
-          ? { ...n, burnedAt: new Date().toISOString() }
-          : n
-      ),
+      nfts: profile.nfts.map(n => n.id === nftId ? updatedNft : n),
       totalRewardsClaimed: profile.totalRewardsClaimed + rewardAmount,
       role: shouldUpgradeToOG ? 'og' : profile.role,
     });
 
-    return { success: true, rewardAmount, upgradedToOG: shouldUpgradeToOG };
-  }, [profile, updateProfile]);
+    return { success: true, rewardAmount, upgradedToOG: shouldUpgradeToOG, txHash: burnTxHash };
+  }, [profile, chainId, updateProfile]);
 
   return {
     profile,
@@ -263,6 +392,9 @@ export function useRitual(walletAddress: string | null) {
     signRitualDay,
     mintNFT,
     burnNFTAndClaim,
-    canMint: profile?.currentAttempt ? canMintNFT(profile.currentAttempt) : false,
+    updateProfile, // Export for external use
+    canMint: profile?.currentAttempt 
+      ? canMintNFT(profile.currentAttempt) 
+      : profile?.attempts.some(a => canMintNFT(a)) || false,
   };
 }

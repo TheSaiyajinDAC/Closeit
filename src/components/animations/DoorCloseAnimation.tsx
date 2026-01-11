@@ -25,11 +25,11 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
 
   // Reset when trigger changes from true to false
   useEffect(() => {
-    if (!trigger && phase === 'done') {
+    if (!trigger) {
       setPhase('idle');
       setShowConfetti(false);
     }
-  }, [trigger, phase]);
+  }, [trigger]);
 
   // Start animation when trigger becomes true
   useEffect(() => {
@@ -82,7 +82,7 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
 
   return (
     <>
-      <Confetti isActive={showConfetti} particleCount={60} duration={4000} />
+      <Confetti isActive={showConfetti} particleCount={80} duration={5000} />
       
       <AnimatePresence>
         {phase !== 'done' && phase !== 'idle' && (
@@ -93,6 +93,18 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
+            {/* Close button - always visible to dismiss the modal */}
+            <motion.button
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              onClick={handleDismiss}
+              className="absolute top-4 right-4 z-[60] p-2 rounded-full bg-background/90 backdrop-blur-sm border border-border/50 text-muted-foreground hover:text-foreground hover:bg-background transition-all hover:scale-110 shadow-lg"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </motion.button>
+            
             <div className="relative w-64 sm:w-80 h-80 sm:h-96">
               {/* Door Frame */}
               <div className="absolute inset-0 border-4 border-primary/40 bg-muted/20">
@@ -223,17 +235,30 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
                     animate={{ opacity: 1, scale: 1 }}
                     className="space-y-3"
                   >
+                    <motion.div
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: 'spring', delay: 0.2 }}
+                      className="text-4xl sm:text-5xl mb-2"
+                    >
+                      🎉
+                    </motion.div>
                     <motion.p 
                       className="font-display text-lg sm:text-xl tracking-[0.2em] text-primary"
                       animate={{ scale: [1, 1.05, 1] }}
                       transition={{ duration: 1, repeat: Infinity }}
                     >
-                      🎉 DAY {dayCompleted} COMPLETE! 🎉
+                      DAY {dayCompleted} COMPLETE!
                     </motion.p>
                     
-                    <p className="font-script text-sm italic text-muted-foreground">
+                    <motion.p 
+                      className="font-script text-sm italic text-muted-foreground"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.4 }}
+                    >
                       Your commitment is recorded on-chain
-                    </p>
+                    </motion.p>
 
                     {!isRitualComplete && nextSignTime && (
                       <motion.div
@@ -281,19 +306,6 @@ export function DoorCloseAnimation({ onComplete, trigger = false, dayCompleted =
                 )}
               </AnimatePresence>
             </motion.div>
-
-            {/* Close button in corner */}
-            {phase === 'celebrating' && (
-              <motion.button
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.5 }}
-                onClick={handleDismiss}
-                className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </motion.button>
-            )}
           </motion.div>
         )}
       </AnimatePresence>

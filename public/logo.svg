@@ -1,0 +1,20 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle -->
+  <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="2" fill="none"/>
+  
+  <!-- Inner geometric pattern -->
+  <circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.6"/>
+  
+  <!-- Central symbol - stylized door/gateway -->
+  <path d="M 100 40 L 100 160 M 60 100 L 140 100" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Corner accents -->
+  <circle cx="100" cy="40" r="4" fill="currentColor"/>
+  <circle cx="100" cy="160" r="4" fill="currentColor"/>
+  <circle cx="60" cy="100" r="4" fill="currentColor"/>
+  <circle cx="140" cy="100" r="4" fill="currentColor"/>
+  
+  <!-- Text -->
+  <text x="100" y="185" font-family="serif" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor" letter-spacing="2">PRIMUM TEMPUS</text>
+</svg>
+

@@ -4,6 +4,8 @@ import { Layout } from '@/components/layout';
 import { Confetti } from '@/components/animations';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
+import { useReferral } from '@/hooks/useReferral';
+import { useAchievements } from '@/hooks/useAchievements';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { Check, Loader2 } from 'lucide-react';
@@ -12,9 +14,13 @@ import { triggerFeedback } from '@/lib/feedback';
 export default function Mint() {
   const { isConnected, address, chain } = useWallet();
   const { profile, canMint, mintNFT } = useRitual(address);
+  const { referralCount } = useReferral(address);
   const [isMinting, setIsMinting] = useState(false);
   const [mintSuccess, setMintSuccess] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
+
+  // Enable achievement notifications
+  useAchievements({ profile, referralCount, enabled: isConnected });
 
   const handleMint = async () => {
     setIsMinting(true);

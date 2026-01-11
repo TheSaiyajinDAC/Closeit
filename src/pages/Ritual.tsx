@@ -5,16 +5,24 @@ import { RitualDayCard, CountdownTimer } from '@/components/ritual';
 import { DoorCloseAnimation } from '@/components/animations';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
+import { useReferral } from '@/hooks/useReferral';
+import { useAchievements } from '@/hooks/useAchievements';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { triggerFeedback } from '@/lib/feedback';
+import { useI18n } from '@/lib/i18n';
 
 export default function Ritual() {
+  const { t } = useI18n();
   const { isConnected, address, signMessage } = useWallet();
   const { profile, timeRemaining, timeUntilNextSign, canSignToday, startRitual, signRitualDay, canMint } = useRitual(address);
+  const { referralCount } = useReferral(address);
   const [showDoorClose, setShowDoorClose] = useState(false);
   const [lastSignedDay, setLastSignedDay] = useState<number | null>(null);
   const [nextSignTime, setNextSignTime] = useState<Date | null>(null);
+
+  // Enable achievement notifications
+  useAchievements({ profile, referralCount, enabled: isConnected });
 
   const handleSign = async () => {
     if (!canSignToday) return;
@@ -53,8 +61,8 @@ export default function Ritual() {
             >
               🔒
             </motion.span>
-            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">Connect Your Wallet</h1>
-            <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">You must connect a wallet to enter The Chamber</p>
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl tracking-wider mb-3 sm:mb-4">{t('ritual.connect_wallet')}</h1>
+            <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">{t('ritual.connect_desc')}</p>
           </motion.div>
         </div>
       </Layout>
@@ -83,8 +91,8 @@ export default function Ritual() {
           >
             <span className="text-4xl sm:text-5xl">🚪</span>
           </motion.div>
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">THE CHAMBER</h1>
-          <p className="font-body text-sm sm:text-base text-muted-foreground">Your ritual progress awaits</p>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">{t('ritual.title').toUpperCase()}</h1>
+          <p className="font-body text-sm sm:text-base text-muted-foreground">{t('ritual.progress_awaits')}</p>
         </motion.div>
 
         {!attempt ? (
@@ -102,17 +110,17 @@ export default function Ritual() {
             >
               🕯️
             </motion.span>
-            <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">Begin Your Ritual</h2>
+            <h2 className="font-display text-xl sm:text-2xl tracking-wider mb-3 sm:mb-4">{t('ritual.start')}</h2>
             <p className="text-muted-foreground text-sm sm:text-base mb-6 sm:mb-8">
-              The three-day journey begins with a single commitment. Are you ready to close the door?
+              {t('ritual.begin_journey')}
             </p>
             <Button onClick={startRitual} size="lg" className="font-display tracking-wider animate-glow-pulse w-full sm:w-auto">
-              Start Ritual
+              {t('ritual.start_ritual')}
             </Button>
             
             <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-border/30">
               <p className="font-script text-xs sm:text-sm italic text-muted-foreground">
-                "Once begun, the door must close within three days..."
+                "{t('ritual.once_begun')}"
               </p>
             </div>
           </motion.div>
@@ -128,8 +136,8 @@ export default function Ritual() {
                 <div className="inline-flex items-center gap-2 sm:gap-3 bg-primary/10 border border-primary/30 px-4 sm:px-6 py-2 sm:py-3">
                   <span className="text-xl sm:text-2xl">📅</span>
                   <div className="text-left">
-                    <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider">Current Day</p>
-                    <p className="font-display text-sm sm:text-lg text-primary">Day {attempt.currentDay} of 3</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider">{t('ritual.current_day')}</p>
+                    <p className="font-display text-sm sm:text-lg text-primary">{t('ritual.day')} {attempt.currentDay} {t('ritual.of')} 3</p>
                   </div>
                 </div>
               </motion.div>
@@ -143,11 +151,11 @@ export default function Ritual() {
               >
                 <div className="text-center scroll-card p-4 sm:p-6">
                   <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 font-display tracking-wider">
-                    ⏳ TIME REMAINING TO CLOSE THE DOOR
+                    ⏳ {t('ritual.time_remaining')}
                   </p>
                   <CountdownTimer {...timeRemaining} />
                   <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 sm:mt-3 font-script italic">
-                    Miss this window and the door remains open...
+                    {t('ritual.miss_window')}
                   </p>
                 </div>
               </motion.div>
@@ -221,13 +229,13 @@ export default function Ritual() {
                     🎉
                   </motion.span>
                   <h3 className="font-display text-lg sm:text-xl tracking-wider mb-2 text-gradient-gold">
-                    The Door Is Closed!
+                    {t('ritual.door_closed')}
                   </h3>
                   <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
-                    You have completed the three-day ritual. Your commitment is sealed.
+                    {t('ritual.completed_desc')}
                   </p>
                   <Button asChild size="lg" className="font-display tracking-wider w-full sm:w-auto">
-                    <Link to="/mint">Claim Your Seal</Link>
+                    <Link to="/mint">{t('ritual.claim_seal')}</Link>
                   </Button>
                 </div>
               </motion.div>
@@ -243,13 +251,13 @@ export default function Ritual() {
                 <div className="scroll-card p-6 sm:p-8 max-w-md mx-auto border-destructive/30">
                   <span className="text-4xl sm:text-5xl mb-3 sm:mb-4 block opacity-50">🚪</span>
                   <h3 className="font-display text-lg sm:text-xl tracking-wider mb-2 text-destructive">
-                    The Door Remained Open
+                    {t('ritual.door_remained_open')}
                   </h3>
                   <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6">
-                    You missed the ritual window. The journey must begin anew.
+                    {t('ritual.missed_window')}
                   </p>
                   <Button onClick={startRitual} className="font-display tracking-wider w-full sm:w-auto">
-                    Start New Ritual
+                    {t('ritual.start_new')}
                   </Button>
                 </div>
               </motion.div>

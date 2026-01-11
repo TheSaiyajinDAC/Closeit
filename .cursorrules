@@ -1,0 +1,53 @@
+# CINOVA DESIGN & CODING RULESET — DO NOT BREAK
+
+## 🚫 PROHIBITED — NEVER USE
+- AI-generated gradients
+- Generic AI styles or template-looking layouts
+- Overused glassmorphism
+- Excessive blur filters
+- Neon effects / rainbow color palettes
+- Unreadable low-contrast text
+- Shiny UI effects or fake reflections
+- Stock illustration graphics
+-no emojis except needed
+
+## 🎨 STYLE PRINCIPLES — ALWAYS USE
+- Solid, flat colors from brand palette
+- Soft contrast, warm neutrals, and deep blacks
+- Real spacing & breathing room (padding & margins matter)
+- Editorial layout hierarchy (titles, subtitles, body text spacing)
+- Human-like imperfections: asymmetric blocks, varied spacing scales
+- Calm but premium motion (framer motion, 300ms+ easing)
+- Subtle micro-interactions triggered by user intent
+- Typography-led layout, not decoration-led
+
+
+
+## 🧩 STRUCTURE
+- Sections must feel handcrafted, not generic
+- Spacing scale must feel intentional (no random 8px everywhere)
+- Use whitespace to create luxury tone
+- Hero section must communicate editor/creator identity immediately
+
+## ✨ TONE & AESTHETICS
+- Clean
+- Minimal
+- Premium
+- Warm
+- Editorial
+- Cinematic
+- modern
+
+## 🤖 AGENT BUILDING
+When building AI agents or assistants for this project:
+- Prioritize clarity, user intent, and helpfulness above all
+- Agents must be concise, context-aware, and respect user preferences
+- Always validate and confirm user requirements before implementing agent functionality
+- Implement proper error handling, graceful degradation, and user-friendly error messages
+- Clearly document agent capabilities, limitations, and usage instructions
+- Ensure agents follow the same design principles, brand guidelines, and aesthetic standards as the rest of the application
+- Agents should feel premium, authentic, and human-like—never generic or template-like
+- When in doubt, ask for clarification rather than making assumptions about agent behavior
+
+ALWAYS remember: CINOVA is a content studio with a human founder.
+The website must reflect: AUTHENTIC, PREMIUM, HUMAN-MADE visual storytelling.

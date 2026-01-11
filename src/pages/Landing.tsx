@@ -7,8 +7,10 @@ import { SacredGeometry, DoorAnimation } from '@/components/animations';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { SUPPORTED_CHAINS } from '@/lib/chains';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/lib/i18n';
 
 export default function Landing() {
+  const { t } = useI18n();
   const [showDoorAnimation, setShowDoorAnimation] = useState(true);
   const [doorOpened, setDoorOpened] = useState(false);
   const [contentVisible, setContentVisible] = useState(false);
@@ -119,7 +121,7 @@ export default function Landing() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: 0.9 }}
                   >
-                    Close The Door
+                    {t('landing.subtitle')}
                   </motion.p>
 
                   {/* Animated divider */}
@@ -147,9 +149,7 @@ export default function Landing() {
                   transition={{ duration: 0.6, delay: 1.3 }}
                   className="font-body text-sm sm:text-base md:text-lg lg:text-xl text-foreground/80 max-w-2xl mx-auto mb-6 sm:mb-12 leading-relaxed px-4"
                 >
-                  A ceremonial ritual economy spanning eleven chains. 
-                  Commit to the three-day ritual, sign your oath each day, 
-                  and earn your place among the initiated.
+                  {t('landing.description')}
                 </motion.p>
 
                 <motion.div
@@ -159,10 +159,10 @@ export default function Landing() {
                   className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
                 >
                   <Button asChild size="lg" className="font-display tracking-wider text-sm sm:text-lg px-6 sm:px-8 hover-glow animate-glow-pulse w-full sm:w-auto">
-                    <Link to="/ritual">Begin Your Ritual</Link>
+                    <Link to="/ritual">{t('landing.begin_ritual')}</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg" className="font-display tracking-wider text-sm sm:text-base w-full sm:w-auto">
-                    <Link to="/treasury">View The Vault</Link>
+                    <Link to="/treasury">{t('landing.view_vault')}</Link>
                   </Button>
                 </motion.div>
 
@@ -174,7 +174,7 @@ export default function Landing() {
                   transition={{ opacity: { delay: 2 }, y: { duration: 2, repeat: Infinity } }}
                 >
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <span className="text-xs uppercase tracking-widest">Scroll</span>
+                    <span className="text-xs uppercase tracking-widest">{t('landing.scroll')}</span>
                     <span>↓</span>
                   </div>
                 </motion.div>
@@ -193,19 +193,18 @@ export default function Landing() {
               className="text-center mb-8 sm:mb-16"
             >
               <h2 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">
-                THE THREE-DAY RITUAL
+                {t('landing.three_day_ritual')}
               </h2>
               <p className="font-body text-sm sm:text-base text-muted-foreground max-w-xl mx-auto px-4">
-                Each day you must return within 24 hours to sign your commitment. 
-                Miss a window, and you must begin anew.
+                {t('landing.three_day_desc')}
               </p>
             </motion.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-4xl mx-auto">
               {[
-                { day: 1, title: 'The First Oath', desc: 'Connect your wallet and sign your first commitment to the ritual.', icon: '🕯️' },
-                { day: 2, title: 'The Continuation', desc: 'Return within 24 hours to prove your dedication persists.', icon: '⏳' },
-                { day: 3, title: 'The Completion', desc: 'Your final signature seals your commitment. The door closes.', icon: '🔐' },
+                { day: 1, title: t('landing.day1_title'), desc: t('landing.day1_desc'), icon: '🕯️' },
+                { day: 2, title: t('landing.day2_title'), desc: t('landing.day2_desc'), icon: '⏳' },
+                { day: 3, title: t('landing.day3_title'), desc: t('landing.day3_desc'), icon: '🔐' },
               ].map((item, i) => (
                 <motion.div
                   key={item.day}
@@ -222,7 +221,7 @@ export default function Landing() {
                   >
                     <span className="text-2xl sm:text-3xl">{item.icon}</span>
                   </motion.div>
-                  <div className="text-xs text-primary/60 uppercase tracking-widest mb-2">Day {item.day}</div>
+                  <div className="text-xs text-primary/60 uppercase tracking-widest mb-2">{t('landing.day')} {item.day}</div>
                   <h3 className="font-display text-base sm:text-lg lg:text-xl tracking-wider mb-2 sm:mb-3">{item.title}</h3>
                   <p className="font-body text-muted-foreground text-xs sm:text-sm">{item.desc}</p>
                 </motion.div>
@@ -241,10 +240,10 @@ export default function Landing() {
               className="text-center mb-8 sm:mb-12"
             >
               <h2 className="font-display text-2xl sm:text-3xl tracking-wider text-primary mb-2 sm:mb-4">
-                ELEVEN CHAINS, ONE RITUAL
+                {t('landing.eleven_chains')}
               </h2>
               <p className="font-body text-sm sm:text-base text-muted-foreground">
-                Choose your chain. The door opens on all paths.
+                {t('landing.chains_desc')}
               </p>
             </motion.div>
             <div className="max-w-3xl mx-auto">

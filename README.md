@@ -1,73 +1,106 @@
-# Welcome to your Lovable project
+# Primum Tempus
 
-## Project info
+A multi-chain ritual economy platform built on Web3 infrastructure, enabling users to participate in ceremonial commitments across eleven blockchain networks.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Overview
 
-## How can I edit this code?
+Primum Tempus is a decentralized application that facilitates a three-day ritual commitment system. Participants sign daily commitments, complete rituals, and earn rewards through NFT minting and token economics. The platform supports multiple blockchain networks and includes features such as achievement tracking, referral programs, and treasury management.
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+- **Multi-Chain Support**: Operates across eleven blockchain networks
+- **Ritual System**: Three-day commitment ritual with daily signature requirements
+- **NFT Minting**: Earn NFTs upon ritual completion
+- **Token Economics**: Burn NFTs to claim $RITUAL rewards
+- **Achievement System**: Track milestones and unlock badges
+- **Referral Program**: Earn rewards for bringing new participants
+- **Treasury Management**: Transparent on-chain treasury tracking
+- **Internationalization**: Support for English, Spanish, German, French, and Portuguese
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Technology Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Frontend Framework**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS with custom design system
+- **UI Components**: shadcn/ui component library
+- **Animation**: Framer Motion
+- **State Management**: React Query (TanStack Query)
+- **Routing**: React Router v6
+- **Charts**: Recharts
 
-**Use your preferred IDE**
+## Prerequisites
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+- Node.js 18+ (recommended: use [nvm](https://github.com/nvm-sh/nvm#installing-and-updating))
+- npm or compatible package manager
+- Web3 wallet (MetaMask, WalletConnect, etc.)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Installation
 
-Follow these steps:
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd sacred-ritual
+```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+2. Install dependencies:
+```bash
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+3. Start the development server:
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The application will be available at `http://localhost:5173`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Available Scripts
 
-**Use GitHub Codespaces**
+- `npm run dev` - Start development server with hot module replacement
+- `npm run build` - Build production bundle
+- `npm run build:dev` - Build development bundle
+- `npm run preview` - Preview production build locally
+- `npm run lint` - Run ESLint code analysis
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project Structure
 
-## What technologies are used for this project?
+```
+src/
+├── components/     # Reusable UI components
+├── hooks/          # Custom React hooks
+├── lib/            # Utility functions and configurations
+├── pages/          # Page components
+└── main.tsx        # Application entry point
+```
 
-This project is built with:
+## Development
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Code Style
 
-## How can I deploy this project?
+The project follows TypeScript best practices and uses ESLint for code quality. Ensure all code passes linting before committing.
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+### Design System
 
-## Can I connect a custom domain to my Lovable project?
+The application follows a custom design system emphasizing:
+- Minimal, premium aesthetics
+- Editorial layout hierarchy
+- Warm, neutral color palette
+- Cinematic motion design
 
-Yes, you can!
+## Deployment
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Build the production bundle:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```bash
+npm run build
+```
+
+The output will be in the `dist/` directory, ready for deployment to any static hosting service.
+
+## License
+
+Proprietary - All rights reserved
+
+## Support
+
+For technical inquiries or support, please contact the development team.

@@ -5,12 +5,18 @@ import { RoleBadge } from '@/components/ritual';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
 import { useReferral } from '@/hooks/useReferral';
+import { useAchievements } from '@/hooks/useAchievements';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Check, Copy, Gift, Link2, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/lib/i18n';
+import { AchievementCard } from '@/components/AchievementBadge';
+import { checkAchievements, ACHIEVEMENTS, AchievementId } from '@/lib/achievements';
+import { Progress } from '@/components/ui/progress';
 
 export default function Profile() {
+  const { t } = useI18n();
   const { isConnected, address, formatAddress } = useWallet();
   const { profile } = useRitual(address);
   const { 
@@ -25,6 +31,9 @@ export default function Profile() {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [claiming, setClaiming] = useState(false);
+
+  // Enable achievement notifications
+  useAchievements({ profile, referralCount, enabled: isConnected });
 
   const handleCopy = async () => {
     const success = await copyReferralLink();
@@ -204,15 +213,110 @@ export default function Profile() {
             </motion.div>
           )}
 
+          {/* Achievements Gallery */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="scroll-card p-4 sm:p-6 mb-6 sm:mb-8"
+          >
+            <h2 className="font-display text-base sm:text-lg tracking-wider mb-3 sm:mb-4">{t('profile.achievements')}</h2>
+            
+            {profile && (() => {
+              const unlocked = checkAchievements(profile, referralCount);
+              const unlockedSet = new Set(unlocked);
+              const totalAchievements = Object.keys(ACHIEVEMENTS).length;
+              const unlockedCount = unlocked.length;
+              const progress = (unlockedCount / totalAchievements) * 100;
+
+              return (
+                <>
+                  {/* Progress Summary */}
+                  <div className="mb-4 sm:mb-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs sm:text-sm text-muted-foreground">
+                        {t('achievements.progress')}
+                      </span>
+                      <span className="text-xs sm:text-sm font-display text-primary">
+                        {unlockedCount} / {totalAchievements}
+                      </span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+
+                  {/* Achievements Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                    {(Object.keys(ACHIEVEMENTS) as AchievementId[]).map((achievementId) => {
+                      const isUnlocked = unlockedSet.has(achievementId);
+                      const achievement = ACHIEVEMENTS[achievementId];
+                      
+                      // Calculate progress for locked achievements
+                      let progressValue = 0;
+                      if (!isUnlocked && profile) {
+                        if (achievementId === 'first_ritual') {
+                          const hasCompletedDay = profile.attempts.some(a => 
+                            a.days.some(d => d.status === 'complete')
+                          );
+                          progressValue = hasCompletedDay ? 100 : 0;
+                        } else if (achievementId === 'first_nft') {
+                          progressValue = profile.nfts.length > 0 ? 100 : 0;
+                        } else if (achievementId === 'first_burn') {
+                          const burnedNFTs = profile.nfts.filter(n => n.burnedAt);
+                          progressValue = burnedNFTs.length > 0 ? 100 : 0;
+                        } else if (achievementId === 'og_status') {
+                          progressValue = (profile.role === 'og' || profile.role === 'cofounder' || profile.role === 'team') ? 100 : 0;
+                        } else if (achievementId === 'streak_7') {
+                          const completedAttempts = profile.attempts.filter(a => a.status === 'completed').length;
+                          const totalCompletedDays = completedAttempts * 3;
+                          progressValue = Math.min((totalCompletedDays / 7) * 100, 100);
+                        } else if (achievementId === 'streak_30') {
+                          const completedAttempts = profile.attempts.filter(a => a.status === 'completed').length;
+                          const totalCompletedDays = completedAttempts * 3;
+                          progressValue = Math.min((totalCompletedDays / 30) * 100, 100);
+                        } else if (achievementId === 'collector_5') {
+                          progressValue = Math.min((profile.nfts.length / 5) * 100, 100);
+                        } else if (achievementId === 'collector_10') {
+                          progressValue = Math.min((profile.nfts.length / 10) * 100, 100);
+                        } else if (achievementId === 'referrer_3') {
+                          progressValue = Math.min((referralCount / 3) * 100, 100);
+                        } else if (achievementId === 'referrer_10') {
+                          progressValue = Math.min((referralCount / 10) * 100, 100);
+                        }
+                      }
+
+                      return (
+                        <div key={achievementId}>
+                          <AchievementCard
+                            achievementId={achievementId}
+                            unlocked={isUnlocked}
+                            unlockedAt={isUnlocked ? new Date().toISOString() : undefined}
+                          />
+                          {!isUnlocked && progressValue > 0 && (
+                            <div className="mt-2">
+                              <Progress value={progressValue} className="h-1" />
+                              <p className="text-[10px] text-muted-foreground mt-1">
+                                {Math.round(progressValue)}% {t('achievements.progress')}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              );
+            })()}
+          </motion.div>
+
           {/* NFT Gallery */}
           {profile?.nfts && profile.nfts.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.5 }}
               className="scroll-card p-4 sm:p-6"
             >
-              <h2 className="font-display text-base sm:text-lg tracking-wider mb-3 sm:mb-4">Your NFTs</h2>
+              <h2 className="font-display text-base sm:text-lg tracking-wider mb-3 sm:mb-4">{t('profile.your_nfts')}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
                 {profile.nfts.map((nft) => (
                   <div 

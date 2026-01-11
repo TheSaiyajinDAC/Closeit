@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout';
 import { useWallet } from '@/hooks/useWallet';
 import { useRitual } from '@/hooks/useRitual';
+import { useReferral } from '@/hooks/useReferral';
+import { useAchievements } from '@/hooks/useAchievements';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,12 +16,16 @@ import { RoleBadge } from '@/components/ritual';
 export default function Burn() {
   const { isConnected, address, chain } = useWallet();
   const { profile, burnNFTAndClaim } = useRitual(address);
+  const { referralCount } = useReferral(address);
   const { t } = useI18n();
   const [selectedNFT, setSelectedNFT] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState('');
   const [step, setStep] = useState<'select' | 'confirm' | 'burning' | 'success'>('select');
   const [rewardAmount, setRewardAmount] = useState(0);
   const [upgradedToOG, setUpgradedToOG] = useState(false);
+
+  // Enable achievement notifications
+  useAchievements({ profile, referralCount, enabled: isConnected });
 
   const burnableNFTs = profile?.nfts.filter(n => n.type === 'ritual' && !n.burnedAt) || [];
   const selectedNFTData = burnableNFTs.find(n => n.id === selectedNFT);

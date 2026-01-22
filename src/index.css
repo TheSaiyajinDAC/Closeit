@@ -99,6 +99,41 @@
   html {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+    scroll-padding-top: 80px; /* Account for fixed header */
+  }
+
+  body {
+    scroll-behavior: smooth;
+  }
+
+  /* Smooth scrolling with easing for scrollable containers */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    .smooth-scroll,
+    .scroll-container {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Smooth scroll for modal/overlay content */
+    .modal-content,
+    [role="dialog"] {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    html,
+    body,
+    * {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -415,3 +450,420 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+
+    @apply border-2 border-destructive/50 bg-destructive/10;
+
+  }
+
+
+
+  .ritual-day-locked {
+
+    @apply border border-muted bg-muted/5 opacity-50;
+
+  }
+
+
+
+  /* Illuminated Initial Letter */
+
+  .drop-cap::first-letter {
+
+    @apply float-left text-6xl font-display text-primary mr-3 mt-1;
+
+    line-height: 0.8;
+
+  }
+
+
+
+  /* Hover Glow Effect */
+
+  .hover-glow {
+
+    @apply transition-all duration-300;
+
+  }
+
+
+
+  .hover-glow:hover {
+
+    box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.3);
+
+  }
+
+
+
+  /* Chain Badge */
+
+  .chain-badge {
+
+    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-display uppercase tracking-wider;
+
+    @apply bg-secondary/50 border border-border/50 text-muted-foreground;
+
+    @apply transition-all duration-200;
+
+  }
+
+
+
+  .chain-badge:hover {
+
+    @apply bg-primary/10 border-primary/50 text-primary;
+
+  }
+
+
+
+  .chain-badge.active {
+
+    @apply bg-primary/20 border-primary text-primary;
+
+  }
+
+
+
+  /* Countdown Timer - Responsive */
+
+  .countdown-segment {
+
+    @apply flex flex-col items-center justify-center p-2 sm:p-4;
+
+    @apply bg-muted/30 border border-border/30;
+
+    min-width: 60px;
+
+  }
+
+
+
+  @media (min-width: 640px) {
+
+    .countdown-segment {
+
+      min-width: 80px;
+
+    }
+
+  }
+
+
+
+  .countdown-segment .value {
+
+    @apply text-2xl sm:text-4xl font-display text-primary tabular-nums;
+
+  }
+
+
+
+  .countdown-segment .label {
+
+    @apply text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mt-0.5 sm:mt-1;
+
+  }
+
+}
+
+
+
+@layer utilities {
+
+  /* Text Gradient */
+
+  .text-gradient-gold {
+
+    @apply bg-clip-text text-transparent;
+
+    background-image: linear-gradient(
+
+      135deg,
+
+      hsl(var(--primary)) 0%,
+
+      hsl(var(--ritual-bronze)) 50%,
+
+      hsl(var(--primary)) 100%
+
+    );
+
+  }
+
+
+
+  /* Fade Animations */
+
+  .animate-fade-in {
+
+    animation: fade-in 0.6s ease-out forwards;
+
+  }
+
+
+
+  .animate-fade-in-up {
+
+    animation: fade-in-up 0.6s ease-out forwards;
+
+  }
+
+
+
+  .animate-fade-in-slow {
+
+    animation: fade-in 1.2s ease-out forwards;
+
+  }
+
+
+
+  /* Glow Pulse */
+
+  .animate-glow-pulse {
+
+    animation: glow-pulse 3s ease-in-out infinite;
+
+  }
+
+
+
+  /* Float Animation */
+
+  .animate-float {
+
+    animation: float 6s ease-in-out infinite;
+
+  }
+
+
+
+  /* Reveal Animation */
+
+  .animate-reveal {
+
+    animation: reveal 1s ease-out forwards;
+
+  }
+
+
+
+  /* Stagger delays */
+
+  .delay-100 { animation-delay: 100ms; }
+
+  .delay-200 { animation-delay: 200ms; }
+
+  .delay-300 { animation-delay: 300ms; }
+
+  .delay-400 { animation-delay: 400ms; }
+
+  .delay-500 { animation-delay: 500ms; }
+
+  .delay-600 { animation-delay: 600ms; }
+
+  .delay-700 { animation-delay: 700ms; }
+
+  .delay-800 { animation-delay: 800ms; }
+
+
+
+  /* Mobile touch improvements */
+
+  .touch-target {
+
+    @apply min-h-[44px] min-w-[44px];
+
+  }
+
+}
+
+
+
+/* Keyframes */
+
+@keyframes fade-in {
+
+  from {
+
+    opacity: 0;
+
+  }
+
+  to {
+
+    opacity: 1;
+
+  }
+
+}
+
+
+
+@keyframes fade-in-up {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(20px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+
+
+@keyframes glow-pulse {
+
+  0%, 100% {
+
+    box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.3);
+
+  }
+
+  50% {
+
+    box-shadow: 0 0 40px -5px hsl(var(--primary) / 0.5);
+
+  }
+
+}
+
+
+
+@keyframes float {
+
+  0%, 100% {
+
+    transform: translateY(0);
+
+  }
+
+  50% {
+
+    transform: translateY(-10px);
+
+  }
+
+}
+
+
+
+@keyframes reveal {
+
+  from {
+
+    clip-path: inset(0 100% 0 0);
+
+  }
+
+  to {
+
+    clip-path: inset(0 0 0 0);
+
+  }
+
+}
+
+
+
+/* Scrollbar Styling */
+
+::-webkit-scrollbar {
+
+  width: 6px;
+
+  height: 6px;
+
+}
+
+
+
+@media (min-width: 640px) {
+
+  ::-webkit-scrollbar {
+
+    width: 8px;
+
+    height: 8px;
+
+  }
+
+}
+
+
+
+::-webkit-scrollbar-track {
+
+  background: hsl(var(--muted));
+
+}
+
+
+
+::-webkit-scrollbar-thumb {
+
+  background: hsl(var(--border));
+
+  border-radius: 4px;
+
+}
+
+
+
+::-webkit-scrollbar-thumb:hover {
+
+  background: hsl(var(--primary) / 0.5);
+
+}
+
+
+
+/* Selection */
+
+::selection {
+
+  background: hsl(var(--primary) / 0.3);
+
+  color: hsl(var(--foreground));
+
+}
+
+
+
+/* Improve mobile experience */
+
+@media (max-width: 640px) {
+
+  /* Disable hover effects on mobile */
+
+  .hover-glow:hover {
+
+    box-shadow: none;
+
+  }
+
+  
+
+  /* Better tap targets */
+
+  button, a {
+
+    -webkit-tap-highlight-color: transparent;
+
+  }
+
+}
+
+

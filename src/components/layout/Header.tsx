@@ -25,6 +25,7 @@ export function Header() {
   const navLinks = [
     { path: '/', label: 'Home' },
     { path: '/ritual', label: t('nav.ritual') },
+    { path: '/quest', label: t('nav.quest') },
     { path: '/leaderboard', label: t('nav.leaderboard') },
     { path: '/mint', label: t('nav.mint') },
     { path: '/burn', label: t('nav.burn') },
@@ -225,3 +226,230 @@ export function Header() {
     </>
   );
 }
+
+
+                  <DropdownMenuTrigger asChild>
+
+                    <Button variant="outline" size="sm" className="font-mono text-xs px-2 sm:px-3">
+
+                      {formatAddress(address)}
+
+                    </Button>
+
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent align="end" className="bg-card border-border">
+
+                    <DropdownMenuItem asChild>
+
+                      <Link to="/profile">{t('nav.profile')}</Link>
+
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem onClick={disconnect} className="text-destructive">
+
+                      {t('common.disconnect')}
+
+                    </DropdownMenuItem>
+
+                  </DropdownMenuContent>
+
+                </DropdownMenu>
+
+              ) : (
+
+                <DropdownMenu>
+
+                  <DropdownMenuTrigger asChild>
+
+                    <Button size="sm" className="font-display tracking-wider text-xs sm:text-sm px-2 sm:px-4">
+
+                      <span className="hidden sm:inline">{t('common.connect_wallet')}</span>
+
+                      <span className="sm:hidden">Connect</span>
+
+                    </Button>
+
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent align="end" className="bg-card border-border w-64">
+
+                    <div className="p-2 text-xs text-muted-foreground border-b border-border mb-2">
+
+                      Select a chain to connect
+
+                    </div>
+
+                    {activeChains.map((c) => (
+
+                      <DropdownMenuItem
+
+                        key={c.id}
+
+                        onClick={() => connect(c.id)}
+
+                        className="gap-2 cursor-pointer"
+
+                      >
+
+                        <span>{c.icon}</span>
+
+                        <span>{c.name}</span>
+
+                      </DropdownMenuItem>
+
+                    ))}
+
+                  </DropdownMenuContent>
+
+                </DropdownMenu>
+
+              )}
+
+
+
+              {/* Mobile Menu Toggle */}
+
+              <Button
+
+                variant="ghost"
+
+                size="sm"
+
+                className="md:hidden p-2"
+
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+
+              >
+
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+
+              </Button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </motion.header>
+
+
+
+      {/* Mobile Menu Overlay */}
+
+      <AnimatePresence>
+
+        {mobileMenuOpen && (
+
+          <motion.div
+
+            initial={{ opacity: 0 }}
+
+            animate={{ opacity: 1 }}
+
+            exit={{ opacity: 0 }}
+
+            className="fixed inset-0 z-40 md:hidden"
+
+          >
+
+            {/* Backdrop */}
+
+            <motion.div
+
+              initial={{ opacity: 0 }}
+
+              animate={{ opacity: 1 }}
+
+              exit={{ opacity: 0 }}
+
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+
+              onClick={() => setMobileMenuOpen(false)}
+
+            />
+
+            
+
+            {/* Menu Panel */}
+
+            <motion.nav
+
+              initial={{ x: '100%' }}
+
+              animate={{ x: 0 }}
+
+              exit={{ x: '100%' }}
+
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+
+              className="absolute right-0 top-14 bottom-0 w-64 bg-card border-l border-border/50 p-6"
+
+            >
+
+              <div className="flex flex-col gap-2">
+
+                {navLinks.map(({ path, label }) => (
+
+                  <Link
+
+                    key={path}
+
+                    to={path}
+
+                    onClick={() => setMobileMenuOpen(false)}
+
+                    className={cn(
+
+                      'px-4 py-3 font-display text-sm tracking-wider transition-colors border border-transparent',
+
+                      location.pathname === path
+
+                        ? 'text-primary bg-primary/10 border-primary/30'
+
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+
+                    )}
+
+                  >
+
+                    {label}
+
+                  </Link>
+
+                ))}
+
+              </div>
+
+
+
+              {/* Mobile Decorative Element */}
+
+              <div className="mt-8 pt-8 border-t border-border/30 text-center">
+
+                <p className="font-script text-xs italic text-muted-foreground">
+
+                  "The door awaits..."
+
+                </p>
+
+                <span className="text-2xl mt-2 block">🚪</span>
+
+              </div>
+
+            </motion.nav>
+
+          </motion.div>
+
+        )}
+
+      </AnimatePresence>
+
+    </>
+
+  );
+
+}
+
+

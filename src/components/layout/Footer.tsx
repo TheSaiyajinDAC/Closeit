@@ -29,6 +29,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Home</Link></li>
               <li><Link to="/ritual" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Chamber</Link></li>
+              <li><Link to="/quest" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Quest</Link></li>
               <li><Link to="/mint" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Seal</Link></li>
               <li><Link to="/burn" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Release</Link></li>
               <li><Link to="/treasury" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Vault</Link></li>
@@ -62,3 +63,67 @@ export function Footer() {
     </footer>
   );
 }
+
+              <li><Link to="/treasury" className="text-sm text-muted-foreground hover:text-foreground transition-colors">The Vault</Link></li>
+
+            </ul>
+
+          </div>
+
+
+
+          {/* Chains */}
+
+          <div>
+
+            <h4 className="font-display text-sm tracking-wider text-primary mb-4">CHAINS</h4>
+
+            <div className="flex flex-wrap gap-2">
+
+              {activeChains.slice(0, 8).map((chain) => (
+
+                <span key={chain.id} className="text-lg" title={chain.name}>
+
+                  {chain.icon}
+
+                </span>
+
+              ))}
+
+              <span className="text-xs text-muted-foreground self-center">+{activeChains.length - 8} more</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        {/* Bottom */}
+
+        <div className="mt-12 pt-6 border-t border-border/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+
+          <p className="text-xs text-muted-foreground font-script italic">
+
+            "In the beginning was the ritual, and the ritual was with time..."
+
+          </p>
+
+          <p className="text-xs text-muted-foreground">
+
+            © {new Date().getFullYear()} Primum Tempus. All rights reserved.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </footer>
+
+  );
+
+}
+
+

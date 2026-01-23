@@ -17,31 +17,17 @@ export default function Landing() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
-    // Check if user has seen the animation before
-    const hasSeenAnimation = sessionStorage.getItem('pt_door_opened');
-    if (hasSeenAnimation) {
-      setShowDoorAnimation(false);
+    // Always show animation on page load/reload
+    // Start the door opening after a brief moment
+    const timer = setTimeout(() => {
       setDoorOpened(true);
-      setContentVisible(true);
-      
-      // Check if first-time visitor for onboarding
-      const hasCompletedOnboarding = localStorage.getItem('pt_onboarding_complete');
-      if (!hasCompletedOnboarding) {
-        setShowOnboarding(true);
-      }
-    } else {
-      // Start the door opening after a brief moment
-      const timer = setTimeout(() => {
-        setDoorOpened(true);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
+    }, 1000);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleAnimationComplete = () => {
     setShowDoorAnimation(false);
     setContentVisible(true);
-    sessionStorage.setItem('pt_door_opened', 'true');
     
     // Show onboarding for first-time visitors
     const hasCompletedOnboarding = localStorage.getItem('pt_onboarding_complete');

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface DoorAnimationProps {
@@ -12,6 +12,72 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
   const [animationComplete, setAnimationComplete] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const speechSynthesisRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Text-to-speech function
+  const speakText = useCallback((text: string, delay: number = 0) => {
+    if (!('speechSynthesis' in window)) {
+      return;
+    }
+
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.75; // Slower for dramatic, ceremonial effect
+    utterance.pitch = 0.9; // Slightly lower pitch for gravitas
+    utterance.volume = 0.9;
+    
+    // Try to use a more dramatic/ceremonial voice if available
+    const voices = window.speechSynthesis.getVoices();
+    // Prefer deeper, more ceremonial voices
+    const preferredVoice = voices.find(voice => 
+      (voice.name.toLowerCase().includes('male') || 
+       voice.name.toLowerCase().includes('deep') ||
+       voice.name.toLowerCase().includes('google') ||
+       voice.name.toLowerCase().includes('microsoft')) &&
+      voice.lang.startsWith('en')
+    ) || voices.find(voice => voice.lang.startsWith('en'));
+
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+    }
+
+    speechSynthesisRef.current = utterance;
+
+    const speak = () => {
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        console.warn('Speech synthesis error:', error);
+      }
+    };
+
+    if (delay > 0) {
+      setTimeout(speak, delay);
+    } else {
+      speak();
+    }
+  }, []);
+
+  useEffect(() => {
+    // Load voices when component mounts
+    if ('speechSynthesis' in window) {
+      const loadVoices = () => {
+        window.speechSynthesis.getVoices();
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }, []);
+
+  useEffect(() => {
+    // Speak when door starts opening
+    if (isOpen && !showVideo) {
+      // Speak "The door opens" when door animation starts (after 0.5s delay to sync with animation)
+      speakText('The door opens', 500);
+    }
+  }, [isOpen, showVideo, speakText]);
 
   useEffect(() => {
     // Trigger video after door opens (when isOpen becomes true)
@@ -20,20 +86,43 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
       const timer = setTimeout(() => {
         setShowVideo(true);
         // Play video when it's ready
-        if (videoRef.current) {
-          videoRef.current.play().catch(console.error);
+        const playVideo = () => {
+          if (videoRef.current) {
+            const video = videoRef.current;
+            video.loop = false; // Ensure no looping
+            video.play().catch((error) => {
+              console.error('Video play error:', error);
+              // If video can't play, complete animation after delay
+              setTimeout(() => {
+                setAnimationComplete(true);
+                onComplete?.();
+              }, 2000);
+            });
+          }
+        };
+        
+        // Try to play immediately, or wait for video to be ready
+        if (videoRef.current && videoRef.current.readyState >= 2) {
+          playVideo();
+        } else {
+          // Wait a bit for video to load
+          setTimeout(playVideo, 100);
         }
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, showVideo]);
+  }, [isOpen, showVideo, onComplete]);
 
   useEffect(() => {
     // Handle video end event and fallback timeout
     const video = videoRef.current;
     if (!video || !showVideo) return;
 
-    const handleVideoEnd = () => {
+    let hasCompleted = false;
+
+    const completeAnimation = () => {
+      if (hasCompleted) return;
+      hasCompleted = true;
       // Fade out video and complete animation
       setTimeout(() => {
         setAnimationComplete(true);
@@ -41,33 +130,54 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
       }, 500);
     };
 
+    const handleVideoEnd = () => {
+      completeAnimation();
+    };
+
     const handleVideoError = () => {
       // If video fails to load, complete animation after a delay
       console.warn('Door animation video failed to load, completing animation');
-      setTimeout(() => {
-        setAnimationComplete(true);
-        onComplete?.();
-      }, 2000);
+      completeAnimation();
     };
 
-    // Fallback timeout in case video doesn't end (max 30 seconds)
-    const fallbackTimeout = setTimeout(() => {
-      if (!animationComplete) {
-        console.warn('Door animation video timeout, completing animation');
-        setAnimationComplete(true);
-        onComplete?.();
+    const handleVideoLoaded = () => {
+      // Ensure video doesn't loop
+      if (video.loop) {
+        video.loop = false;
       }
-    }, 30000);
+    };
+
+    // Shorter fallback timeout (10 seconds) in case video doesn't end or is stuck
+    const fallbackTimeout = setTimeout(() => {
+      if (!hasCompleted && !animationComplete) {
+        console.warn('Door animation video timeout, completing animation');
+        completeAnimation();
+      }
+    }, 10000);
 
     video.addEventListener('ended', handleVideoEnd);
     video.addEventListener('error', handleVideoError);
+    video.addEventListener('loadeddata', handleVideoLoaded);
+    
+    // Ensure video doesn't loop
+    video.loop = false;
     
     return () => {
       video.removeEventListener('ended', handleVideoEnd);
       video.removeEventListener('error', handleVideoError);
+      video.removeEventListener('loadeddata', handleVideoLoaded);
       clearTimeout(fallbackTimeout);
     };
   }, [showVideo, onComplete, animationComplete]);
+
+  // Cleanup speech on unmount
+  useEffect(() => {
+    return () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   return (
     <AnimatePresence>
@@ -76,6 +186,14 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-background"
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
+          onClick={() => {
+            // Allow clicking to skip if animation is stuck
+            if (!animationComplete) {
+              setAnimationComplete(true);
+              onComplete?.();
+            }
+          }}
+          style={{ cursor: 'pointer' }}
         >
           <div className="relative w-full max-w-lg h-[80vh] flex items-center justify-center perspective-1000">
             {/* Door Frame */}
@@ -144,6 +262,24 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
                     playsInline
                     muted
                     autoPlay
+                    loop={false}
+                    onEnded={() => {
+                      // Ensure animation completes when video ends
+                      if (!animationComplete) {
+                        setTimeout(() => {
+                          setAnimationComplete(true);
+                          onComplete?.();
+                        }, 500);
+                      }
+                    }}
+                    onError={() => {
+                      // If video fails, complete animation
+                      console.warn('Video error, completing animation');
+                      setTimeout(() => {
+                        setAnimationComplete(true);
+                        onComplete?.();
+                      }, 1000);
+                    }}
                   />
                   {/* Subtle overlay to blend with door aesthetic */}
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/20 pointer-events-none" />
@@ -165,6 +301,16 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
               >
                 THE DOOR OPENS
               </motion.p>
+              {showVideo && (
+                <motion.p 
+                  className="font-display text-[10px] sm:text-xs tracking-wider text-muted-foreground/60 mt-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1 }}
+                >
+                  Click to skip
+                </motion.p>
+              )}
             </motion.div>
           </div>
         </motion.div>

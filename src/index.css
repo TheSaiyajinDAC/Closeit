@@ -1,9 +1,9 @@
+/* Primum Tempus — Ancient Manuscript Design System */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Primum Tempus — Ancient Manuscript Design System */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&display=swap');
 
 @layer base {
   :root {
@@ -449,123 +449,6 @@
   button, a {
     -webkit-tap-highlight-color: transparent;
   }
-}
-
-
-    @apply border-2 border-destructive/50 bg-destructive/10;
-
-  }
-
-
-
-  .ritual-day-locked {
-
-    @apply border border-muted bg-muted/5 opacity-50;
-
-  }
-
-
-
-  /* Illuminated Initial Letter */
-
-  .drop-cap::first-letter {
-
-    @apply float-left text-6xl font-display text-primary mr-3 mt-1;
-
-    line-height: 0.8;
-
-  }
-
-
-
-  /* Hover Glow Effect */
-
-  .hover-glow {
-
-    @apply transition-all duration-300;
-
-  }
-
-
-
-  .hover-glow:hover {
-
-    box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.3);
-
-  }
-
-
-
-  /* Chain Badge */
-
-  .chain-badge {
-
-    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-display uppercase tracking-wider;
-
-    @apply bg-secondary/50 border border-border/50 text-muted-foreground;
-
-    @apply transition-all duration-200;
-
-  }
-
-
-
-  .chain-badge:hover {
-
-    @apply bg-primary/10 border-primary/50 text-primary;
-
-  }
-
-
-
-  .chain-badge.active {
-
-    @apply bg-primary/20 border-primary text-primary;
-
-  }
-
-
-
-  /* Countdown Timer - Responsive */
-
-  .countdown-segment {
-
-    @apply flex flex-col items-center justify-center p-2 sm:p-4;
-
-    @apply bg-muted/30 border border-border/30;
-
-    min-width: 60px;
-
-  }
-
-
-
-  @media (min-width: 640px) {
-
-    .countdown-segment {
-
-      min-width: 80px;
-
-    }
-
-  }
-
-
-
-  .countdown-segment .value {
-
-    @apply text-2xl sm:text-4xl font-display text-primary tabular-nums;
-
-  }
-
-
-
-  .countdown-segment .label {
-
-    @apply text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mt-0.5 sm:mt-1;
-
-  }
-
 }
 
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout';
 import { ChainGrid } from '@/components/ritual';
-import { SacredGeometry, DoorAnimation } from '@/components/animations';
+import { SacredGeometry, DoorAnimation, AncientRunes } from '@/components/animations';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { SUPPORTED_CHAINS } from '@/lib/chains';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ export default function Landing() {
   const [doorOpened, setDoorOpened] = useState(false);
   const [contentVisible, setContentVisible] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [powerRippleTrigger, setPowerRippleTrigger] = useState(false);
 
   useEffect(() => {
     // Always show animation on page load/reload
@@ -61,26 +62,91 @@ export default function Landing() {
           {/* Sacred Geometry Background */}
           <SacredGeometry />
           
-          {/* Ambient glow */}
-          <div className="absolute inset-0 bg-gradient-radial from-primary/5 via-transparent to-transparent pointer-events-none" />
+          {/* Ancient Runes - more dynamic */}
+          <AncientRunes count={12} intensity="medium" />
+          
+          {/* Ambient glow - more pronounced pulse */}
+          <motion.div 
+            className="absolute inset-0 bg-gradient-radial from-primary/8 via-primary/3 to-transparent pointer-events-none"
+            animate={{
+              opacity: [0.4, 0.6, 0.4],
+              scale: [1, 1.05, 1],
+            }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          
+          {/* Animated light rays */}
+          <motion.div
+            className="absolute inset-0 pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 2 }}
+          >
+            {[...Array(3)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute top-0 left-1/2 w-px h-full bg-gradient-to-b from-transparent via-primary/20 to-transparent"
+                style={{
+                  left: `${30 + i * 20}%`,
+                  transformOrigin: 'top',
+                }}
+                animate={{
+                  rotate: [0, 5, -5, 0],
+                  opacity: [0.2, 0.4, 0.2],
+                }}
+                transition={{
+                  duration: 8 + i * 2,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                  delay: i * 1.5,
+                }}
+              />
+            ))}
+          </motion.div>
 
           <AnimatePresence>
             {contentVisible && (
               <div className="container mx-auto px-4 text-center relative z-10">
-                {/* Animated Door Icon */}
+                {/* Animated Door Icon - more dramatic */}
                 <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: 'spring', duration: 1.2, delay: 0.2 }}
-                  className="mb-4 sm:mb-8"
+                  initial={{ scale: 0, rotate: -180, opacity: 0 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  transition={{ type: 'spring', duration: 1.5, delay: 0.2, bounce: 0.3 }}
+                  className="mb-4 sm:mb-8 relative"
                 >
-                  <motion.span 
-                    className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl block"
-                    animate={{ 
-                      y: [0, -10, 0],
-                      filter: ['drop-shadow(0 0 20px hsl(var(--primary) / 0.3))', 'drop-shadow(0 0 40px hsl(var(--primary) / 0.5))', 'drop-shadow(0 0 20px hsl(var(--primary) / 0.3))']
+                  {/* Glow effect behind door */}
+                  <motion.div
+                    className="absolute inset-0 -z-10 bg-primary/20 rounded-full blur-3xl"
+                    animate={{
+                      scale: [1, 1.2, 1],
+                      opacity: [0.3, 0.5, 0.3],
                     }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                  <motion.span 
+                    className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl block relative z-10"
+                    animate={{ 
+                      y: [0, -12, 0],
+                      rotate: [0, 2, -2, 0],
+                      filter: [
+                        'drop-shadow(0 0 25px hsl(var(--primary) / 0.4))',
+                        'drop-shadow(0 0 45px hsl(var(--primary) / 0.7))',
+                        'drop-shadow(0 0 25px hsl(var(--primary) / 0.4))'
+                      ]
+                    }}
+                    transition={{ 
+                      duration: 5, 
+                      repeat: Infinity, 
+                      ease: 'easeInOut' 
+                    }}
                   >
                     🚪
                   </motion.span>
@@ -93,39 +159,84 @@ export default function Landing() {
                   transition={{ duration: 0.5, delay: 0.5 }}
                 >
                   <motion.h1 
-                    className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl tracking-wider mb-2 sm:mb-4"
+                    className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl tracking-wider mb-2 sm:mb-4 relative"
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.6 }}
+                    transition={{ duration: 0.8, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    <span className="text-gradient-gold">PRIMUM TEMPUS</span>
+                    <motion.span 
+                      className="text-gradient-gold relative inline-block"
+                      animate={{
+                        textShadow: [
+                          '0 0 20px hsl(var(--primary) / 0.3)',
+                          '0 0 40px hsl(var(--primary) / 0.5)',
+                          '0 0 20px hsl(var(--primary) / 0.3)',
+                        ],
+                      }}
+                      transition={{
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    >
+                      PRIMUM TEMPUS
+                    </motion.span>
                   </motion.h1>
                   
                   <motion.p 
                     className="font-script text-lg sm:text-xl md:text-2xl lg:text-3xl italic text-muted-foreground mb-4 sm:mb-8"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.9 }}
+                    transition={{ duration: 0.6, delay: 0.9, ease: [0.4, 0, 0.2, 1] }}
                   >
                     {t('landing.subtitle')}
                   </motion.p>
 
-                  {/* Animated divider */}
+                  {/* Animated divider - more dynamic */}
                   <motion.div 
                     className="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-8"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 1.1 }}
+                    initial={{ scaleX: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, opacity: 1 }}
+                    transition={{ duration: 1, delay: 1.1 }}
                   >
-                    <div className="h-px w-12 sm:w-24 bg-gradient-to-r from-transparent to-primary/50" />
+                    <motion.div 
+                      className="h-px w-12 sm:w-24 bg-gradient-to-r from-transparent to-primary/50"
+                      animate={{
+                        width: ['3rem', '6rem', '3rem'],
+                        opacity: [0.3, 0.7, 0.3],
+                      }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    />
                     <motion.span 
-                      className="text-primary text-sm sm:text-xl"
-                      animate={{ rotate: [0, 180, 360] }}
-                      transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+                      className="text-primary text-sm sm:text-xl relative"
+                      animate={{ 
+                        rotate: [0, 360],
+                        scale: [1, 1.2, 1],
+                      }}
+                      transition={{ 
+                        rotate: { duration: 10, repeat: Infinity, ease: 'linear' },
+                        scale: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
+                      }}
                     >
                       ✦
                     </motion.span>
-                    <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent to-primary/50" />
+                    <motion.div 
+                      className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent to-primary/50"
+                      animate={{
+                        width: ['3rem', '6rem', '3rem'],
+                        opacity: [0.3, 0.7, 0.3],
+                      }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                        delay: 0.5,
+                      }}
+                    />
                   </motion.div>
                 </motion.div>
 
@@ -144,12 +255,32 @@ export default function Landing() {
                   transition={{ duration: 0.6, delay: 1.5 }}
                   className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
                 >
-                  <Button asChild size="lg" className="font-display tracking-wider text-sm sm:text-lg px-6 sm:px-8 hover-glow animate-glow-pulse w-full sm:w-auto">
-                    <Link to="/ritual">{t('landing.begin_ritual')}</Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg" className="font-display tracking-wider text-sm sm:text-base w-full sm:w-auto">
-                    <Link to="/treasury">{t('landing.view_vault')}</Link>
-                  </Button>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                  >
+                    <Button asChild size="lg" className="font-display tracking-wider text-sm sm:text-lg px-6 sm:px-8 hover-glow animate-glow-pulse w-full sm:w-auto relative overflow-hidden group">
+                      <Link to="/ritual" className="relative z-10">
+                        {t('landing.begin_ritual')}
+                        <motion.div
+                          className="absolute inset-0 bg-primary/20"
+                          initial={{ x: '-100%' }}
+                          whileHover={{ x: '100%' }}
+                          transition={{ duration: 0.6, ease: 'easeInOut' }}
+                        />
+                      </Link>
+                    </Button>
+                  </motion.div>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                  >
+                    <Button asChild variant="outline" size="lg" className="font-display tracking-wider text-sm sm:text-base w-full sm:w-auto">
+                      <Link to="/treasury">{t('landing.view_vault')}</Link>
+                    </Button>
+                  </motion.div>
                 </motion.div>
 
                 {/* Scroll indicator - hidden on mobile */}
@@ -170,17 +301,51 @@ export default function Landing() {
         </section>
 
         {/* The Three Days */}
-        <section className="py-12 sm:py-16 lg:py-24 bg-card/30 relative">
-          <div className="container mx-auto px-4">
+        <section className="py-12 sm:py-16 lg:py-24 bg-card/30 relative overflow-hidden">
+          {/* Background decorative elements */}
+          <div className="absolute inset-0 pointer-events-none">
             <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
+              className="absolute top-1/4 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl"
+              animate={{
+                x: [-50, 50, -50],
+                y: [-30, 30, -30],
+              }}
+              transition={{
+                duration: 20,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+            <motion.div
+              className="absolute bottom-1/4 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
+              animate={{
+                x: [50, -50, 50],
+                y: [30, -30, 30],
+              }}
+              transition={{
+                duration: 25,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          </div>
+          
+          <div className="container mx-auto px-4 relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
               className="text-center mb-8 sm:mb-16"
             >
-              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4">
+              <motion.h2 
+                className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider text-primary mb-2 sm:mb-4"
+                whileInView={{ scale: [1, 1.02, 1] }}
+                viewport={{ once: true }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
                 {t('landing.three_day_ritual')}
-              </h2>
+              </motion.h2>
               <p className="font-body text-sm sm:text-base text-muted-foreground max-w-xl mx-auto px-4">
                 {t('landing.three_day_desc')}
               </p>
@@ -197,19 +362,69 @@ export default function Landing() {
                   initial={{ opacity: 0, y: 40, rotateX: -15 }}
                   whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.2, duration: 0.6 }}
-                  whileHover={{ y: -5, transition: { duration: 0.2 } }}
-                  className="scroll-card p-4 sm:p-6 lg:p-8 text-center hover-glow cursor-default"
+                  transition={{ delay: i * 0.2, duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+                  whileHover={{ 
+                    y: -12, 
+                    scale: 1.05,
+                    transition: { duration: 0.4, type: 'spring', stiffness: 300 }
+                  }}
+                  className="scroll-card p-4 sm:p-6 lg:p-8 text-center hover-glow cursor-default relative overflow-hidden group"
                 >
+                  {/* Animated background glow on hover */}
+                  <motion.div
+                    className="absolute inset-0 bg-primary/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    animate={{
+                      background: [
+                        'radial-gradient(circle at 50% 50%, transparent 0%, hsl(var(--primary) / 0.05) 100%)',
+                        'radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.1) 0%, transparent 100%)',
+                        'radial-gradient(circle at 50% 50%, transparent 0%, hsl(var(--primary) / 0.05) 100%)',
+                      ],
+                    }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                  
                   <motion.div 
-                    className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 mx-auto mb-4 sm:mb-6 border-2 border-primary/50 rounded-full flex items-center justify-center bg-background/50"
-                    whileHover={{ scale: 1.1, borderColor: 'hsl(var(--primary))' }}
+                    className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 mx-auto mb-4 sm:mb-6 border-2 border-primary/50 rounded-full flex items-center justify-center bg-background/50 relative z-10"
+                    whileHover={{ 
+                      scale: 1.15, 
+                      borderColor: 'hsl(var(--primary))',
+                      rotate: [0, 5, -5, 0],
+                    }}
+                    animate={{
+                      boxShadow: [
+                        '0 0 20px hsl(var(--primary) / 0.2)',
+                        '0 0 30px hsl(var(--primary) / 0.4)',
+                        '0 0 20px hsl(var(--primary) / 0.2)',
+                      ],
+                    }}
+                    transition={{ 
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
                   >
-                    <span className="text-2xl sm:text-3xl">{item.icon}</span>
+                    <motion.span 
+                      className="text-2xl sm:text-3xl relative z-10"
+                      animate={{
+                        scale: [1, 1.1, 1],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                        delay: i * 0.3,
+                      }}
+                    >
+                      {item.icon}
+                    </motion.span>
                   </motion.div>
-                  <div className="text-xs text-primary/60 uppercase tracking-widest mb-2">{t('landing.day')} {item.day}</div>
-                  <h3 className="font-display text-base sm:text-lg lg:text-xl tracking-wider mb-2 sm:mb-3">{item.title}</h3>
-                  <p className="font-body text-muted-foreground text-xs sm:text-sm">{item.desc}</p>
+                  <div className="text-xs text-primary/60 uppercase tracking-widest mb-2 relative z-10">{t('landing.day')} {item.day}</div>
+                  <h3 className="font-display text-base sm:text-lg lg:text-xl tracking-wider mb-2 sm:mb-3 relative z-10">{item.title}</h3>
+                  <p className="font-body text-muted-foreground text-xs sm:text-sm relative z-10">{item.desc}</p>
                 </motion.div>
               ))}
             </div>

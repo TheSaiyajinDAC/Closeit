@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface DoorAnimationProps {
@@ -12,106 +12,66 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
   const [animationComplete, setAnimationComplete] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const speechSynthesisRef = useRef<SpeechSynthesisUtterance | null>(null);
-
-  // Text-to-speech function
-  const speakText = useCallback((text: string, delay: number = 0) => {
-    if (!('speechSynthesis' in window)) {
-      return;
-    }
-
-    // Cancel any ongoing speech
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.75; // Slower for dramatic, ceremonial effect
-    utterance.pitch = 0.9; // Slightly lower pitch for gravitas
-    utterance.volume = 0.9;
-    
-    // Try to use a more dramatic/ceremonial voice if available
-    const voices = window.speechSynthesis.getVoices();
-    // Prefer deeper, more ceremonial voices
-    const preferredVoice = voices.find(voice => 
-      (voice.name.toLowerCase().includes('male') || 
-       voice.name.toLowerCase().includes('deep') ||
-       voice.name.toLowerCase().includes('google') ||
-       voice.name.toLowerCase().includes('microsoft')) &&
-      voice.lang.startsWith('en')
-    ) || voices.find(voice => voice.lang.startsWith('en'));
-
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-    }
-
-    speechSynthesisRef.current = utterance;
-
-    const speak = () => {
-      try {
-        window.speechSynthesis.speak(utterance);
-      } catch (error) {
-        console.warn('Speech synthesis error:', error);
-      }
-    };
-
-    if (delay > 0) {
-      setTimeout(speak, delay);
-    } else {
-      speak();
-    }
-  }, []);
-
-  useEffect(() => {
-    // Load voices when component mounts
-    if ('speechSynthesis' in window) {
-      const loadVoices = () => {
-        window.speechSynthesis.getVoices();
-      };
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-  }, []);
-
-  useEffect(() => {
-    // Speak when door starts opening
-    if (isOpen && !showVideo) {
-      // Speak "The door opens" when door animation starts (after 0.5s delay to sync with animation)
-      speakText('The door opens', 500);
-    }
-  }, [isOpen, showVideo, speakText]);
 
   useEffect(() => {
     // Trigger video after door opens (when isOpen becomes true)
     if (isOpen && !showVideo) {
       // Wait for door open animation (1.5s) + brief pause (0.5s) before showing video
       const timer = setTimeout(() => {
+        console.log('Setting showVideo to true');
         setShowVideo(true);
-        // Play video when it's ready
-        const playVideo = () => {
-          if (videoRef.current) {
-            const video = videoRef.current;
-            video.loop = false; // Ensure no looping
-            video.play().catch((error) => {
-              console.error('Video play error:', error);
-              // If video can't play, complete animation after delay
-              setTimeout(() => {
-                setAnimationComplete(true);
-                onComplete?.();
-              }, 2000);
-            });
-          }
-        };
-        
-        // Try to play immediately, or wait for video to be ready
-        if (videoRef.current && videoRef.current.readyState >= 2) {
-          playVideo();
-        } else {
-          // Wait a bit for video to load
-          setTimeout(playVideo, 100);
-        }
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, showVideo, onComplete]);
+  }, [isOpen, showVideo]);
+
+  useEffect(() => {
+    // When video element appears, ensure it plays
+    if (showVideo && videoRef.current) {
+      const video = videoRef.current;
+      console.log('Video element found, setting up playback');
+      
+      video.loop = false;
+      video.muted = true;
+      
+      // Ensure source is set
+      if (!video.src || video.src !== DOOR_OPEN_VIDEO_URL) {
+        video.src = DOOR_OPEN_VIDEO_URL;
+      }
+      
+      // Try to play immediately
+      const attemptPlay = () => {
+        if (video.paused) {
+          video.play().then(() => {
+            console.log('Video playing successfully');
+          }).catch((error) => {
+            console.error('Video play error:', error);
+            // Retry after delay
+            setTimeout(() => {
+              if (video && !video.paused) return;
+              video.play().catch(() => {
+                console.warn('Video play failed after retry');
+              });
+            }, 500);
+          });
+        }
+      };
+      
+      // Try immediately if ready
+      if (video.readyState >= 2) {
+        attemptPlay();
+      } else {
+        // Wait for video to load
+        const handleCanPlay = () => {
+          console.log('Video can play');
+          attemptPlay();
+        };
+        video.addEventListener('canplay', handleCanPlay, { once: true });
+        video.addEventListener('loadeddata', handleCanPlay, { once: true });
+        video.load();
+      }
+    }
+  }, [showVideo]);
 
   useEffect(() => {
     // Handle video end event and fallback timeout
@@ -170,20 +130,12 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
     };
   }, [showVideo, onComplete, animationComplete]);
 
-  // Cleanup speech on unmount
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   return (
     <AnimatePresence>
       {!animationComplete && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background"
+          className="fixed inset-0 z-50 flex items-center justify-center"
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
           onClick={() => {
@@ -195,13 +147,42 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
           }}
           style={{ cursor: 'pointer' }}
         >
-          <div className="relative w-full max-w-lg h-[80vh] flex items-center justify-center perspective-1000">
-            {/* Door Frame */}
-            <div className="absolute inset-4 sm:inset-8 border-4 border-primary/30 bg-card/50" />
-            
-            {/* Left Door */}
+          {/* Full-screen dark overlay */}
+          <motion.div
+            className="absolute inset-0 bg-background"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          
+          {/* Subtle texture overlay */}
+          <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle_at_50%_50%,_transparent_20%,_currentColor_100%)]" />
+          
+          {/* Main content container - more cinematic framing */}
+          <div className="relative w-full max-w-4xl h-full flex items-center justify-center perspective-1000">
+            {/* Elegant door frame - more refined design */}
             <motion.div
-              className="absolute left-4 sm:left-8 top-4 sm:top-8 bottom-4 sm:bottom-8 w-[calc(50%-1rem)] sm:w-[calc(50%-2rem)] bg-card border-2 border-primary/50 origin-left"
+              className="absolute inset-8 sm:inset-16 md:inset-24"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+            >
+              {/* Outer frame border */}
+              <div className="absolute inset-0 border-2 border-primary/20" />
+              
+              {/* Inner frame accent */}
+              <div className="absolute inset-4 border border-primary/10" />
+              
+              {/* Corner decorations */}
+              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary/30" />
+              <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary/30" />
+              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary/30" />
+              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary/30" />
+            </motion.div>
+            
+            {/* Left Door - refined design with panels */}
+            <motion.div
+              className="absolute left-8 sm:left-16 md:left-24 top-8 sm:top-16 md:top-24 bottom-8 sm:bottom-16 md:bottom-24 w-[calc(50%-2rem)] sm:w-[calc(50%-4rem)] md:w-[calc(50%-6rem)] bg-card border-2 border-primary/50 origin-left"
               initial={{ rotateY: 0 }}
               animate={{ rotateY: isOpen ? -105 : 0 }}
               transition={{ duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: 0.3 }}
@@ -218,9 +199,9 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
               </div>
             </motion.div>
 
-            {/* Right Door */}
+            {/* Right Door - refined design with panels */}
             <motion.div
-              className="absolute right-4 sm:right-8 top-4 sm:top-8 bottom-4 sm:bottom-8 w-[calc(50%-1rem)] sm:w-[calc(50%-2rem)] bg-card border-2 border-primary/50 origin-right"
+              className="absolute right-8 sm:right-16 md:right-24 top-8 sm:top-16 md:top-24 bottom-8 sm:bottom-16 md:bottom-24 w-[calc(50%-2rem)] sm:w-[calc(50%-4rem)] md:w-[calc(50%-6rem)] bg-card border-2 border-primary/50 origin-right"
               initial={{ rotateY: 0 }}
               animate={{ rotateY: isOpen ? 105 : 0 }}
               transition={{ duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: 0.3 }}
@@ -245,74 +226,94 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
               transition={{ duration: 1, delay: 0.8 }}
             />
 
-            {/* Video - appears after door opens */}
-            <AnimatePresence>
-              {showVideo && (
-                <motion.div
-                  className="absolute inset-6 sm:inset-12 overflow-hidden"
-                  initial={{ opacity: 0, scale: 1.1 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
-                >
-                  <video
-                    ref={videoRef}
-                    src={DOOR_OPEN_VIDEO_URL}
-                    className="w-full h-full object-cover"
-                    playsInline
-                    muted
-                    autoPlay
-                    loop={false}
-                    onEnded={() => {
-                      // Ensure animation completes when video ends
-                      if (!animationComplete) {
+            {/* Video - appears after door opens, fits in door frame */}
+            {showVideo && (
+              <motion.div
+                className="absolute inset-12 sm:inset-20 md:inset-28 z-20 overflow-hidden"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.5 }}
+              >
+                <video
+                  ref={videoRef}
+                  src={DOOR_OPEN_VIDEO_URL}
+                  className="w-full h-full object-cover rounded-sm"
+                  playsInline
+                  muted
+                  autoPlay
+                  loop={false}
+                  preload="auto"
+                  style={{ zIndex: 20 }}
+                  onLoadedData={() => {
+                    console.log('Video loaded, attempting to play');
+                    // Force play when video loads
+                    if (videoRef.current) {
+                      videoRef.current.play().catch((err) => {
+                        console.warn('Initial play failed, retrying:', err);
+                        // Retry after a short delay
                         setTimeout(() => {
-                          setAnimationComplete(true);
-                          onComplete?.();
-                        }, 500);
-                      }
-                    }}
-                    onError={() => {
-                      // If video fails, complete animation
-                      console.warn('Video error, completing animation');
+                          if (videoRef.current) {
+                            videoRef.current.play().catch((err2) => {
+                              console.error('Retry play failed:', err2);
+                            });
+                          }
+                        }, 300);
+                      });
+                    }
+                  }}
+                  onPlay={() => {
+                    console.log('Video is playing');
+                  }}
+                  onEnded={() => {
+                    console.log('Video ended');
+                    if (!animationComplete) {
                       setTimeout(() => {
                         setAnimationComplete(true);
                         onComplete?.();
-                      }, 1000);
-                    }}
-                  />
-                  {/* Subtle overlay to blend with door aesthetic */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/20 pointer-events-none" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Title */}
-            <motion.div
-              className="absolute bottom-2 sm:bottom-4 left-0 right-0 text-center z-10"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-            >
-              <motion.p 
-                className="font-display text-xs sm:text-sm tracking-[0.3em] text-primary/60"
-                animate={{ opacity: showVideo ? 0 : 1 }}
-                transition={{ duration: 0.5 }}
-              >
-                THE DOOR OPENS
-              </motion.p>
-              {showVideo && (
-                <motion.p 
-                  className="font-display text-[10px] sm:text-xs tracking-wider text-muted-foreground/60 mt-2"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1 }}
-                >
-                  Click to skip
-                </motion.p>
-              )}
-            </motion.div>
+                      }, 500);
+                    }
+                  }}
+                  onError={(e) => {
+                    console.error('Video error:', e);
+                    // If video fails, complete animation
+                    setTimeout(() => {
+                      setAnimationComplete(true);
+                      onComplete?.();
+                    }, 1000);
+                  }}
+                />
+                {/* Subtle overlay to blend with door aesthetic */}
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/10 pointer-events-none" />
+              </motion.div>
+            )}
           </div>
+
+          {/* Title */}
+          <motion.div
+            className="absolute bottom-2 sm:bottom-4 left-0 right-0 text-center z-10"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+          >
+            <motion.p 
+              className="font-display text-xs sm:text-sm tracking-[0.3em] text-primary/60"
+              animate={{ opacity: showVideo ? 0 : 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              THE DOOR OPENS
+            </motion.p>
+            {showVideo && (
+              <motion.p 
+                className="font-display text-[10px] sm:text-xs tracking-wider text-muted-foreground/60 mt-2"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1 }}
+              >
+                Click to skip
+              </motion.p>
+            )}
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

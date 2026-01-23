@@ -29,9 +29,9 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
   }, [isOpen, showVideo]);
 
   useEffect(() => {
-    // Handle video end event
+    // Handle video end event and fallback timeout
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !showVideo) return;
 
     const handleVideoEnd = () => {
       // Fade out video and complete animation
@@ -41,9 +41,33 @@ export function DoorAnimation({ isOpen, onComplete }: DoorAnimationProps) {
       }, 500);
     };
 
+    const handleVideoError = () => {
+      // If video fails to load, complete animation after a delay
+      console.warn('Door animation video failed to load, completing animation');
+      setTimeout(() => {
+        setAnimationComplete(true);
+        onComplete?.();
+      }, 2000);
+    };
+
+    // Fallback timeout in case video doesn't end (max 30 seconds)
+    const fallbackTimeout = setTimeout(() => {
+      if (!animationComplete) {
+        console.warn('Door animation video timeout, completing animation');
+        setAnimationComplete(true);
+        onComplete?.();
+      }
+    }, 30000);
+
     video.addEventListener('ended', handleVideoEnd);
-    return () => video.removeEventListener('ended', handleVideoEnd);
-  }, [showVideo, onComplete]);
+    video.addEventListener('error', handleVideoError);
+    
+    return () => {
+      video.removeEventListener('ended', handleVideoEnd);
+      video.removeEventListener('error', handleVideoError);
+      clearTimeout(fallbackTimeout);
+    };
+  }, [showVideo, onComplete, animationComplete]);
 
   return (
     <AnimatePresence>

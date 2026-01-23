@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: primum-tempus
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 18.18.0
+      - key: VITE_USE_BLOCKCHAIN
+        value: false
+      - key: VITE_USE_API
+        value: false
+      - key: VITE_USE_SUPABASE
+        value: false

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Layout } from '@/components/layout';
-import { QuestDayCard, FioreIcon, PathChoice, TokenGate, BridgeQuest, Day8Shortcut } from '@/components/quest';
+import { QuestDayCard, FioreIcon, PathChoice, TokenGate, BridgeQuest, Day8Shortcut, AlternativePath } from '@/components/quest';
 import { CountdownTimer } from '@/components/ritual';
 import { useWallet } from '@/hooks/useWallet';
 import { useQuest } from '@/hooks/useQuest';
@@ -22,16 +22,22 @@ export default function Quest() {
     canSignToday,
     startQuest,
     signQuestDay,
+    payTribute,
     clickRoute,
     choosePath,
     payTokenGate,
+    startAlternativePath,
+    addCommunityTask,
     completeAlternativePath,
+    communitySupportSession,
     bridgeQuest,
     mintBridgeNFT,
     disposeNFT,
     returnFromBridgeQuest,
     useShortcut,
     updateProfile,
+    isTributePending,
+    isTokenGatePending,
   } = useQuest(address, chainId || undefined);
 
   const [showDoorClose, setShowDoorClose] = useState(false);
@@ -44,6 +50,7 @@ export default function Quest() {
   const [tributeModalOpen, setTributeModalOpen] = useState(false);
   const [pendingDay, setPendingDay] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showAlternativePath, setShowAlternativePath] = useState(false);
 
   const quest = profile?.currentQuest;
 
@@ -85,11 +92,22 @@ export default function Quest() {
   // Show token gate after Day 11 if not paid
   useEffect(() => {
     if (quest && quest.currentDay > 11 && quest.tokenGate && !quest.tokenGate.paid) {
-      setShowTokenGate(true);
+      // Show alternative path if user hasn't started it yet
+      if (quest.tokenGate.alternativePathCompleted) {
+        setShowTokenGate(false);
+        setShowAlternativePath(false);
+      } else if (communitySupportSession) {
+        setShowTokenGate(false);
+        setShowAlternativePath(true);
+      } else {
+        setShowTokenGate(true);
+        setShowAlternativePath(false);
+      }
     } else {
       setShowTokenGate(false);
+      setShowAlternativePath(false);
     }
-  }, [quest]);
+  }, [quest, communitySupportSession]);
 
   // Show bridge quest when ready
   useEffect(() => {
@@ -148,7 +166,22 @@ export default function Quest() {
   const handleSignWithTribute = async () => {
     if (pendingDay === null) return;
 
+    // First pay tribute
+    setIsProcessing(true);
+    const tributeResult = await payTribute(pendingDay);
+    if (!tributeResult.success) {
+      setIsProcessing(false);
+      toast({
+        title: 'Payment Failed',
+        description: tributeResult.error || 'Failed to process tribute payment',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Then sign the day
     const result = await signQuestDay(signMessage, true);
+    setIsProcessing(false);
     if (result.success) {
       setTributeModalOpen(false);
       setPendingDay(null);
@@ -227,12 +260,48 @@ export default function Quest() {
     }
   };
 
-  const handleAlternativePath = async () => {
+  const handleStartAlternativePath = async () => {
+    setIsProcessing(true);
+    const result = startAlternativePath();
+    setIsProcessing(false);
+    if (result.success) {
+      setShowTokenGate(false);
+      setShowAlternativePath(true);
+      toast({
+        title: 'Alternative Path Started',
+        description: 'Begin completing community support tasks.',
+      });
+    } else {
+      toast({
+        title: 'Failed to Start',
+        description: result.error || 'Failed to start alternative path',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleAddCommunityTask = (type: 'discord' | 'twitter' | 'github' | 'content' | 'translation' | 'moderation' | 'other', title?: string, description?: string) => {
+    const result = addCommunityTask(type, title, description);
+    if (result.success) {
+      toast({
+        title: 'Task Added',
+        description: 'Task added to your community support session.',
+      });
+    } else {
+      toast({
+        title: 'Failed to Add Task',
+        description: result.error || 'Failed to add task',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleCompleteAlternativePath = async () => {
     setIsProcessing(true);
     const result = await completeAlternativePath();
     setIsProcessing(false);
     if (result.success) {
-      setShowTokenGate(false);
+      setShowAlternativePath(false);
       toast({
         title: 'Alternative Path Completed',
         description: 'Community support verified. You may proceed.',
@@ -414,7 +483,21 @@ export default function Quest() {
           <TokenGate
             onPayWithBorg={handlePayWithBorg}
             onPayWithUsdc={handlePayWithUsdc}
-            onAlternativePath={handleAlternativePath}
+            onAlternativePath={handleStartAlternativePath}
+            disabled={isProcessing || isTokenGatePending}
+            isLoading={isProcessing || isTokenGatePending}
+          />
+        </div>
+      )}
+
+      {/* Alternative Path Modal */}
+      {showAlternativePath && quest && quest.tokenGate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm overflow-y-auto">
+          <AlternativePath
+            session={communitySupportSession || null}
+            onStart={handleStartAlternativePath}
+            onAddTask={handleAddCommunityTask}
+            onComplete={handleCompleteAlternativePath}
             disabled={isProcessing}
             isLoading={isProcessing}
           />
@@ -464,6 +547,26 @@ export default function Quest() {
             <p className="text-muted-foreground mb-6">
               Day {pendingDay} requires a $1 tribute payment to the treasury.
             </p>
+            <div className="flex gap-3">
+              <Button
+                onClick={handleSignWithTribute}
+                disabled={isProcessing || isTributePending}
+                className="flex-1 font-display tracking-wider"
+              >
+                {isProcessing || isTributePending ? 'Processing...' : 'Pay Tribute & Sign'}
+              </Button>
+              <Button
+                onClick={() => {
+                  setTributeModalOpen(false);
+                  setPendingDay(null);
+                }}
+                variant="outline"
+                className="flex-1 font-display tracking-wider"
+                disabled={isProcessing || isTributePending}
+              >
+                Cancel
+              </Button>
+            </div>
             <div className="flex gap-4">
               <Button
                 onClick={handleSignWithTribute}

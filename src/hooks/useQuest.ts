@@ -604,7 +604,7 @@ export function useQuest(walletAddress: string | null, chainId?: string) {
     returnFromBridgeQuest,
     useShortcut,
     updateProfile,
-    isTributePending,
-    isTokenGatePending,
+    isTributePending: false,
+    isTokenGatePending: false,
   };
 }
